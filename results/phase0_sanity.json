@@ -1,0 +1,39 @@
+{
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "baseline_ppl_gate": 11.471695010494132,
+  "gate_n_seq": 8,
+  "gate_seq_len": 1024,
+  "n_linears": 196,
+  "uniform": {
+    "8": {
+      "ppl": 11.516637930636502,
+      "kl": 0.0047607421875
+    },
+    "4": {
+      "ppl": 13.78603211473167,
+      "kl": 0.2042236328125
+    },
+    "3": {
+      "ppl": 24.06697730871327,
+      "kl": 0.77587890625
+    },
+    "2": {
+      "ppl": 78340.28179585224,
+      "kl": 8.9375
+    }
+  },
+  "sanity": {
+    "baseline_plausible": true,
+    "u8_near_baseline": true,
+    "ordering": true,
+    "repro": true
+  },
+  "repro_4bit": {
+    "ppl_a": 13.78603211473167,
+    "ppl_b": 13.78603211473167,
+    "kl_a": 0.2042236328125,
+    "kl_b": 0.2042236328125
+  },
+  "elapsed_sec": 98.42922019958496,
+  "baseline_ppl_eval": 10.000786442135954
+}
