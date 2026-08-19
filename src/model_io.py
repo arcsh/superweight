@@ -33,12 +33,16 @@ def try_load_primary() -> Tuple[Any, Any, str]:
 
 def try_load_validation() -> Tuple[Optional[Any], Optional[Any], str, str]:
     """Returns model, tokenizer, model_id, backend ('mlx'|'transformers'|'none')."""
+    # mlx-lm OLMo path may sys.exit asking for ai2-olmo — skip straight to transformers
+    # for detection-only validation (matches prompt fallback).
     try:
         model, tok = load_mlx(VALIDATION_MODEL)
         _log_decision(f"VALIDATION mlx ok: {VALIDATION_MODEL}")
         return model, tok, VALIDATION_MODEL, "mlx"
-    except Exception as e:
-        _log_decision(f"VALIDATION mlx fail: {e}; will use transformers CPU for detection")
+    except BaseException as e:
+        _log_decision(
+            f"VALIDATION mlx fail ({type(e).__name__}: {e}); transformers CPU detection only"
+        )
         return None, None, VALIDATION_MODEL, "transformers"
 
 

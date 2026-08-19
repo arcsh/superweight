@@ -11,4 +11,8 @@
 - Model weights load as bfloat16 in mlx-lm; cast to float32 before numpy.
 - Detector stop: drop late-layer (layer>15 or >first+5) echoes of same out-channel after first SW.
 - Phase0 sanity gates all PASSED on Qwen3-1.7B-Base (gate 8×1024).
+- VALIDATION: skip mlx-lm OLMo (hard exit: install ai2-olmo); detection via transformers CPU.
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- VALIDATION: transformers CPU detection (mlx-lm OLMo unsupported without ai2-olmo).
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- Ablation (d) SW+SA restore skipped: MLX activation inject not implemented.

@@ -126,32 +126,19 @@ def main():
     out = {"validation": {}, "primary": {}, "quant_interaction": {}}
 
     # --- VALIDATION ---
-    print("=== VALIDATION model ===")
-    vmodel, vtok, vid, backend = try_load_validation()
-    if backend == "mlx" and vmodel is not None:
-        found, meta = find_super_weights(vmodel, vtok)
-        scan0 = meta["scans"][0] if meta["scans"] else {}
-        out["validation"] = {
-            "backend": "mlx",
-            "model_id": vid,
-            "found": [list(c) for c in found],
-            "match": match_published(found, OLMO_PUBLISHED_SW),
-            "scan0": {k: (v if not hasattr(v, "tolist") else v) for k, v in scan0.items()},
-            "values": meta.get("values", {}),
-        }
-    else:
-        print("Using transformers CPU fallback for validation detection")
-        found, meta, _, _ = detect_transformers_cpu(VALIDATION_MODEL)
-        out["validation"] = {
-            "backend": "transformers",
-            "model_id": VALIDATION_MODEL,
-            "found": [list(c) for c in found],
-            "match": match_published(found, OLMO_PUBLISHED_SW),
-            "values": meta.get("values", {}),
-            "scan0": meta["scans"][0] if meta["scans"] else {},
-        }
-        with (ROOT / "DECISIONS.md").open("a") as f:
-            f.write("- VALIDATION: mlx-lm load failed or skipped; detection via transformers CPU.\n")
+    print("=== VALIDATION model (transformers CPU) ===")
+    print("Using transformers CPU for OLMo detection (mlx-lm OLMo hard-exits without ai2-olmo)")
+    found, meta, _, _ = detect_transformers_cpu(VALIDATION_MODEL)
+    out["validation"] = {
+        "backend": "transformers",
+        "model_id": VALIDATION_MODEL,
+        "found": [list(c) for c in found],
+        "match": match_published(found, OLMO_PUBLISHED_SW),
+        "values": meta.get("values", {}),
+        "scan0": meta["scans"][0] if meta["scans"] else {},
+    }
+    with (ROOT / "DECISIONS.md").open("a") as f:
+        f.write("- VALIDATION: transformers CPU detection (mlx-lm OLMo unsupported without ai2-olmo).\n")
 
     print("Validation match:", json.dumps(out["validation"].get("match"), indent=2))
     save_json(RESULTS_DIR / "phase1_validation.json", out["validation"])

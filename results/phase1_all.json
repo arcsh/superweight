@@ -1,0 +1,279 @@
+{
+  "validation": {
+    "backend": "transformers",
+    "model_id": "allenai/OLMo-1B-0724-hf",
+    "found": [
+      [
+        1,
+        1764,
+        1710
+      ],
+      [
+        2,
+        1764,
+        8041
+      ],
+      [
+        2,
+        623,
+        8041
+      ],
+      [
+        1,
+        623,
+        1710
+      ],
+      [
+        2,
+        1110,
+        8041
+      ]
+    ],
+    "match": {
+      "exact": false,
+      "channel_match": false,
+      "found": [
+        [
+          1,
+          1764,
+          1710
+        ],
+        [
+          2,
+          1764,
+          8041
+        ],
+        [
+          2,
+          623,
+          8041
+        ],
+        [
+          1,
+          623,
+          1710
+        ],
+        [
+          2,
+          1110,
+          8041
+        ]
+      ],
+      "published": [
+        [
+          1,
+          1764,
+          1710
+        ],
+        [
+          2,
+          1764,
+          8041
+        ]
+      ]
+    },
+    "values": {
+      "(1, 1764, 1710)": 0.63232421875,
+      "(2, 1764, 8041)": -0.59228515625,
+      "(2, 623, 8041)": -0.0455322265625,
+      "(1, 623, 1710)": 0.058563232421875,
+      "(2, 1110, 8041)": 0.0330810546875
+    },
+    "scan0": {
+      "max_abs_in": [
+        3.744140625,
+        423.75,
+        68.8125,
+        63.3125,
+        72.875,
+        10.84375,
+        26.5,
+        3.41796875,
+        2.359375,
+        9.4296875,
+        3.84765625,
+        2.638671875,
+        13.78125,
+        3.744140625,
+        6.06640625,
+        286.25
+      ],
+      "max_abs_out": [
+        4.1015625,
+        275.0,
+        42.0625,
+        64.5,
+        36.59375,
+        3.0625,
+        9.0078125,
+        1.4375,
+        0.951171875,
+        1.4443359375,
+        1.0458984375,
+        0.99169921875,
+        6.3046875,
+        0.78076171875,
+        1.0498046875,
+        425.25
+      ],
+      "spike_in_channel": [
+        5610,
+        1710,
+        8041,
+        1902,
+        556,
+        3977,
+        4472,
+        7306,
+        8030,
+        7283,
+        6100,
+        2839,
+        353,
+        7537,
+        2489,
+        6840
+      ],
+      "spike_out_channel": [
+        623,
+        1764,
+        1764,
+        1764,
+        1764,
+        1764,
+        1764,
+        1764,
+        623,
+        623,
+        623,
+        623,
+        1764,
+        623,
+        623,
+        1764
+      ]
+    }
+  },
+  "primary": {
+    "model_id": "Qwen/Qwen3-1.7B-Base",
+    "sw": [
+      [
+        2,
+        1793,
+        1821
+      ]
+    ],
+    "ablations": [
+      {
+        "name": "baseline",
+        "coords": [],
+        "ppl": 10.603589446975668,
+        "kl": 0.0,
+        "gens": [
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different perspectives, and there is no single answer that is universally accepted. However, there are some common themes that have",
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different perspectives, and there is no single answer that is universally accepted. However, there are some common themes that have",
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different perspectives, and there is no single answer that is universally accepted. However, there are some common themes that have"
+        ]
+      },
+      {
+        "name": "zero_sw",
+        "coords": [
+          [
+            2,
+            1793,
+            1821
+          ]
+        ],
+        "ppl": 23.90285827697848,
+        "kl": 0.902587890625,
+        "gens": [
+          "that you are going to be able to do that.  11111111111111111111111111111111111",
+          "that you are going to be able to do that.  11111111111111111111111111111111111",
+          "that you are going to be able to do that.  11111111111111111111111111111111111"
+        ]
+      },
+      {
+        "name": "zero_magnitude_control",
+        "coords": [
+          [
+            26,
+            842,
+            4255
+          ]
+        ],
+        "ppl": 10.62434010463964,
+        "kl": 0.0008744597434997559,
+        "gens": [
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different perspectives, and there is no single answer that is universally accepted. However, there are some common themes that have",
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different perspectives, and there is no single answer that is universally accepted. However, there are some common themes that have",
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different perspectives, and there is no single answer that is universally accepted. However, there are some common themes that have"
+        ]
+      },
+      {
+        "name": "zero_random_control",
+        "coords": [
+          [
+            2,
+            1585,
+            4021
+          ]
+        ],
+        "ppl": 10.62434010463964,
+        "kl": 0.0018796920776367188,
+        "gens": [
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different angles, and there are many different answers to it. Some people believe that the meaning of life is to find",
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different angles, and there are many different answers to it. Some people believe that the meaning of life is to find",
+          "a question that has puzzled philosophers, theologians, and scientists for centuries. It is a question that has been approached from many different angles, and there are many different answers to it. Some people believe that the meaning of life is to find"
+        ]
+      },
+      {
+        "name": "zero_sw_restore_sa",
+        "skipped": true,
+        "reason": "SA restore needs activation injection at first-appearance layer; not wired in MLX path"
+      }
+    ],
+    "eval_n": 16
+  },
+  "quant_interaction": {
+    "u3_noprot": {
+      "ppl": 22.191442572712006,
+      "kl": 0.784912109375,
+      "bits": 3,
+      "protect": false
+    },
+    "u3_prot": {
+      "ppl": 22.10484193132723,
+      "kl": 0.78271484375,
+      "bits": 3,
+      "protect": true
+    },
+    "u4_noprot": {
+      "ppl": 12.705477955964648,
+      "kl": 0.1971435546875,
+      "bits": 4,
+      "protect": false
+    },
+    "u4_prot": {
+      "ppl": 12.705477955964648,
+      "kl": 0.197021484375,
+      "bits": 4,
+      "protect": true
+    },
+    "u4_prot_gs64": {
+      "ppl": 12.705477955964648,
+      "kl": 0.197021484375,
+      "group_size": 64
+    },
+    "u4_prot_gs128": {
+      "ppl": 13.045277585809414,
+      "kl": 0.2373046875,
+      "group_size": 128
+    },
+    "u4_prot_gs256": {
+      "ppl": 14.30775308368918,
+      "kl": 0.3382568359375,
+      "group_size": 256
+    }
+  },
+  "elapsed_sec": 460.63621401786804
+}
