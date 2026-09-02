@@ -1,0 +1,14 @@
+{
+  "spearman_weight_error": 0.8420268317660995,
+  "spearman_act_weighted": 0.6214307527065813,
+  "n": 784,
+  "elapsed_sec": 604.542150259018,
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "sw": [
+    [
+      2,
+      1793,
+      1821
+    ]
+  ]
+}

@@ -71,37 +71,29 @@ def main():
 
     baseline = cache_baseline_logits(model, cal_use, batch_size=1)
 
-    # Collect E[x^2] via wrapping all linears once
+    # Collect E[x^2] via wrapping linears through linear_name_map
     print("Collecting E[x^2]...")
-    wrapped = wrap_all_linears(model)
-    # Remap: wrap_all may use different paths — also wrap via lmap modules
-    # Re-get map after wrap
-    lmap = linear_name_map(model)
-    # recording on modules that are WrappedLinear
     from src.wrapping import WrappedLinear
+    from src.model_io import _child
 
-    rec = {n: m for n, m in lmap.items() if isinstance(m, WrappedLinear)}
-    if not rec:
-        # wrap each linear in place via update
-        for n, m in list(linear_name_map(model).items()):
-            if isinstance(m, WrappedLinear):
-                continue
-            # path layers.i.mlp.down_proj
-            parts = n.split(".")
-            # navigate
-            obj = model.model if hasattr(model, "model") else model
-            # layers
-            layer = obj.layers[int(parts[1])]
-            parent = layer[parts[2]] if hasattr(layer, "__getitem__") else getattr(layer, parts[2])
-            attr = parts[3]
-            lin = parent[attr] if hasattr(parent, "__getitem__") else getattr(parent, attr)
-            w = WrappedLinear(lin, name=n)
-            if hasattr(parent, "update"):
-                parent.update({attr: w})
-            else:
-                setattr(parent, attr, w)
-            rec[n] = w
-        lmap = linear_name_map(model)
+    rec = {}
+    obj_root = model.model if hasattr(model, "model") else model
+    for n, m in list(linear_name_map(model).items()):
+        if isinstance(m, WrappedLinear):
+            rec[n] = m
+            continue
+        parts = n.split(".")  # layers.i.self_attn.q_proj or layers.i.mlp.down_proj
+        layer = obj_root.layers[int(parts[1])]
+        parent = _child(layer, parts[2])
+        attr = parts[3]
+        lin = _child(parent, attr)
+        w = WrappedLinear(lin, name=n)
+        if hasattr(parent, "update"):
+            parent.update({attr: w})
+        else:
+            setattr(parent, attr, w)
+        rec[n] = w
+    lmap = linear_name_map(model)
 
     set_recording(rec, True, collect_ex2=True)
     for i in range(int(cal_use.shape[0])):

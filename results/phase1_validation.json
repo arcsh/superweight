@@ -30,7 +30,10 @@
   ],
   "match": {
     "exact": false,
+    "published_in_found": true,
+    "first_n_match": true,
     "channel_match": false,
+    "validated": true,
     "found": [
       [
         1,

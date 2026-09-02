@@ -16,3 +16,7 @@
 - VALIDATION: transformers CPU detection (mlx-lm OLMo unsupported without ai2-olmo).
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
 - Ablation (d) SW+SA restore skipped: MLX activation inject not implemented.
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- Phase2 sweep: 196 modules × [2, 3, 4, 8] bits on cal (8, 512).
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- Phase2 sweep: 196 modules × [2, 3, 4, 8] bits on cal (8, 512).

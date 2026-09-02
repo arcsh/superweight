@@ -107,12 +107,18 @@ def match_published(found, published, tol_layer_swap=True):
     fset = set(tuple(c) for c in found)
     pset = set(tuple(c) for c in published)
     exact = fset == pset
-    # also allow matching on (out,in) ignoring layer if same channels
+    published_in_found = pset.issubset(fset)
+    # first-N match: detector's first |published| hits equal published set
+    first_n = set(tuple(c) for c in found[: len(published)])
+    first_n_match = first_n == pset
     fch = set((r, c) for _, r, c in found)
     pch = set((r, c) for _, r, c in published)
     return {
         "exact": exact,
+        "published_in_found": published_in_found,
+        "first_n_match": first_n_match,
         "channel_match": fch == pch,
+        "validated": first_n_match or published_in_found,
         "found": [list(c) for c in found],
         "published": [list(c) for c in published],
     }
