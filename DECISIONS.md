@@ -20,3 +20,6 @@
 - Phase2 sweep: 196 modules × [2, 3, 4, 8] bits on cal (8, 512).
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
 - Phase2 sweep: 196 modules × [2, 3, 4, 8] bits on cal (8, 512).
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- Phase3 eval subset: (32, 1024) (full was (64, 1024)) for time box.
+- Phase3: mlx-lm mixed-precision recipes skipped (no clear predicate API in installed version).
