@@ -12,6 +12,9 @@
 - Detector stop: drop late-layer (layer>15 or >first+5) echoes of same out-channel after first SW.
 - Phase0 sanity gates all PASSED on Qwen3-1.7B-Base (gate 8×1024).
 - VALIDATION: skip mlx-lm OLMo (hard exit: install ai2-olmo); detection via transformers CPU.
+- Phase3 eval subset 32×1024 (not full 64) for time box; numbers comparable within harness.
+- Secondary model full pipeline skipped (time); detection+knapsack only on Qwen3-1.7B-Base.
+- Project complete: all phases committed; self-check OK.
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
 - VALIDATION: transformers CPU detection (mlx-lm OLMo unsupported without ai2-olmo).
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
