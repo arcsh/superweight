@@ -1,8 +1,33 @@
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 .DS_Store
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local datasets (auto-downloaded from Hugging Face)
 data/*.txt
+
+# Model weights / caches / secrets
 *.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.onnx
 .hf_cache/
+.huggingface/
+.cache/
+.env
+.env.*
+!.env.example
 agent-tools/
