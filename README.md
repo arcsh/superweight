@@ -1,7 +1,13 @@
-# Super Weights & the Optimal Bit Budget
+# Superweight
 
-Reproduce Yu et al. (2024) super-weight detection on a modern LLM, then allocate
-mixed-precision bits with a knapsack over per-layer quantization KL.
+Reproduce [Yu et al. (2024)](https://arxiv.org/abs/2411.07191) super-weight detection on a modern LLM, then allocate mixed-precision bits with a knapsack over per-module quantization KL.
+
+**Primary model:** `Qwen/Qwen3-1.7B-Base` (MLX / mlx-lm)  
+**Validation:** `allenai/OLMo-1B-0724-hf` (transformers CPU, detection)  
+**Hardware:** Apple Silicon, ~24GB RAM assumed  
+**Data:** WikiText-2 via Hugging Face (`Salesforce/wikitext`); cached under `data/` (gitignored)
+
+Measured numbers, figures, and write-ups from the completed run live in-repo. See `DECISIONS.md` for time-box compromises.
 
 ## Setup
 
@@ -11,9 +17,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Apple Silicon + MLX. ~24GB RAM assumed.
+Model weights download on first load (not committed). WikiText text caches to `data/*.txt` on first use.
 
-## One command per phase
+## Reproduce (one command per phase)
 
 ```bash
 source .venv/bin/activate
@@ -24,12 +30,21 @@ python scripts/phase3_knapsack.py     # knapsack vs baselines → phase3_knapsac
 python scripts/phase4_report.py       # figures/ + REPORT.md + BLOG_DRAFT.md
 ```
 
-## Outputs
+Seeds and sizes are fixed in `src/config.py` (`SEED=42`).
 
-- `results/` — all measured numbers (JSON / JSONL)
-- `figures/` — seven PNGs at 200 dpi
-- `REPORT.md`, `BLOG_DRAFT.md`, `DECISIONS.md`
+## Layout
 
-## License / paper
+| Path | Contents |
+|------|----------|
+| `src/` | Detection, fake RTN quant, proxies, knapsack, metrics |
+| `scripts/` | Phase runners (`phase0`–`phase4`) |
+| `results/` | JSON / JSONL measurements from the completed run |
+| `figures/` | Seven PNGs (200 dpi) |
+| `data/` | Split metadata only; WikiText caches are local |
+| `REPORT.md` | Full results tables |
+| `BLOG_DRAFT.md` | Narrative draft |
+| `DECISIONS.md` | Config choices and skipped work |
 
-Paper: Yu et al., "The Super Weight in Large Language Models", arXiv:2411.07191.
+## Citation
+
+Yu et al., "The Super Weight in Large Language Models", arXiv:2411.07191.
