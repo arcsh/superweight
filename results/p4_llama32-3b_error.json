@@ -1,0 +1,4 @@
+{
+  "error": "GatedRepoError('401 Client Error. (Request ID: Root=1-6b22cec1-2475b2df608b63a74f75df31;1fb58278-5595-48ce-8378-9b9a96642a62)\\n\\nCannot access gated repo for url https://huggingface.co/meta-llama/Llama-3.2-3B/resolve/13afe5124825b4f3751f836b40dafda64c1ed062/model.safetensors.index.json.\\nAccess to model meta-llama/Llama-3.2-3B is restricted. You must have access to it and be authenticated to access it. Please log in.')",
+  "tag": "llama32-3b"
+}

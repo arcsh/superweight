@@ -49,6 +49,14 @@
       "finished": "2026-12-16T17:45:43.028911+00:00",
       "summary": "rc=0 ok=False elapsed_min=15.7 attempt=1",
       "attempts": 1
+    },
+    "p4_llama3b": {
+      "status": "failed",
+      "rc": 0,
+      "elapsed_s": 10.237563848495483,
+      "finished": "2026-12-16T17:47:53.397228+00:00",
+      "summary": "rc=0 ok=False elapsed_min=0.2 attempt=1",
+      "attempts": 1
     }
   },
   "note": "Phase4 relaunch after only_args unbound-variable fix"
