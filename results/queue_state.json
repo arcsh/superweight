@@ -17,6 +17,14 @@
       "finished": "2026-12-16T17:05:02.184286+00:00",
       "summary": "rc=0 ok=True elapsed_min=14.1 attempt=1",
       "attempts": 1
+    },
+    "p0b_dynamic": {
+      "status": "failed",
+      "rc": 127,
+      "elapsed_s": 92.6234838962555,
+      "finished": "2026-12-16T17:08:04.961982+00:00",
+      "summary": "rc=127 ok=False elapsed_min=1.5 attempt=1",
+      "attempts": 1
     }
   },
   "note": "Phase4 relaunch after only_args unbound-variable fix"
