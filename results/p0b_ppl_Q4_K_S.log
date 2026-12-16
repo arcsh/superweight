@@ -1,0 +1,12 @@
+CMD: llama-perplexity -m /Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S.gguf -f /Users/arcsh/super-weight/data/wikitext2_test.txt -c 1024 --chunks 64
+0.00.248.354 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.415.066 I cmn          init: llama threadpool init, n_threads = 5
+0.00.550.614 I 
+0.00.550.650 I system_info: n_threads = 5 (n_threads_batch = 5) / 15 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.00.550.660 I perplexity: tokenizing the input ..
+0.00.734.355 I perplexity: tokenization took 183.69 ms
+0.00.734.382 I perplexity: calculating perplexity over 64 chunks, n_ctx=1024, batch_size=2048, n_seq=2
+0.01.297.037 I perplexity: 0.56 seconds per pass - ETA 0.30 minutes
+[1]5.2747,[2]7.7719,[3]9.0947,[4]10.1198,[5]11.2155,[6]11.5632,[7]11.4692,[8]11.6552,[9]11.6713,[10]11.5636,[11]11.2450,[12]10.3508,[13]9.6994,[14]9.4035,[15]9.1943,[16]9.2061,[17]9.2247,[18]9.3795,[19]9.4771,[20]9.5930,[21]9.5298,[22]9.4589,[23]9.3893,[24]9.5574,[25]9.6130,[26]9.5696,[27]9.6381,[28]9.7567,[29]9.7643,[30]9.7649,[31]9.7891,[32]9.8618,[33]10.0283,[34]10.0008,[35]9.9945,[36]10.0880,[37]10.1525,[38]10.1167,[39]10.0832,[40]10.0313,[41]10.0947,[42]10.0914,[43]10.2266,[44]10.2121,[45]10.1260,[46]10.0999,[47]10.1396,[48]10.1569,[49]10.2145,[50]10.2753,[51]10.3244,[52]10.2804,[53]10.2644,[54]10.3701,[55]10.4303,[56]10.4741,[57]10.5841,[58]10.5658,[59]10.5586,[60]10.5468,[61]10.5315,[62]10.4360,[63]10.3882,[64]10.3382,
+0.16.401.362 I Final estimate: PPL = 10.3382 +/- 0.15234
+
