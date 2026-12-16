@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 STATUS_MD = ROOT / "STATUS.md"
 LIVE = ROOT / "results" / "live_status.json"
 QUEUE_STATE = ROOT / "results" / "queue_state.json"
-QUEUE_YAML = ROOT / "scripts" / "queue.yaml"
+QUEUE_YAML = Path(os.environ.get("QUEUE_YAML", str(ROOT / "scripts" / "queue_v2.yaml")))
+if not QUEUE_YAML.exists():
+    QUEUE_YAML = ROOT / "scripts" / "queue.yaml"
 TRIPS = ROOT / "watchdog" / "trips.log"
 HB = ROOT / "watchdog" / "heartbeat"
 LOCK_D = ROOT / "watchdog" / "supervisor.lock.d"

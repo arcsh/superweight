@@ -10,6 +10,7 @@ PY="$ROOT/.venv/bin/python"
 [[ -x "$PY" ]] || PY="python3"
 K_HOURS="${K_HOURS:-14}"
 export QUEUE_YAML="${QUEUE_YAML:-$ROOT/scripts/queue_v2.yaml}"
+export QUEUE_PREFLIGHT_RAM_WAIT_S="${QUEUE_PREFLIGHT_RAM_WAIT_S:-120}"
 mkdir -p "$ROOT/logs" "$ROOT/watchdog"
 
 _stale_lock() {

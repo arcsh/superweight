@@ -75,3 +75,25 @@ _Deferred detailed check until after P0/P1. Must position vs IMPQ/CoopQ (2509.15
 ## Families P3–P8
 
 _Novelty entries written immediately before each family starts._
+
+
+## Verified arXiv IDs (overnight make-it-a-paper)
+
+Protocol: opened via arXiv API export query. Only cite IDs listed here as verified.
+
+| key | arXiv | verified |
+|---|---|---|
+| yu2024superweight | 2411.07191 | yes (prior) |
+| hawqv3 | 2011.10680 | yes |
+| haq2019 | 1811.08886 | yes |
+| gptq | 2210.17323 | yes |
+| awq | 2306.00978 | yes |
+| impq2025 | 2509.15455 | yes |
+| baq2025 | 2506.05664 | yes |
+| mpqsurvey2025 | 2510.16805 | yes (API title+authors) |
+| casa2026 | 2609.25916 | yes |
+| nsds2026 | 2603.17354 | yes |
+| scalebits2026 | 2602.17698 | yes |
+| ram2026 / 2609.33923 | 2609.33923 | **dropped from bib** (title mismatch vs NOVELTY "RAM"; not cited) |
+| fampwq2026 | 2608.24945 | **dropped** (API timeout; not cited) |
+

@@ -26,11 +26,13 @@ from scripts._e_common import (  # noqa: E402
 )
 from src.config import DEFAULT_GROUP_SIZE, PRIMARY_MODEL, RESULTS_DIR, SEED  # noqa: E402
 from src.data import get_c4_cal_chunks  # noqa: E402
-from src.metrics import cache_baseline_logits, mean_token_kl, next_token_nll  # noqa: E402
+from src.metrics import next_token_nll, spill_ref_logprobs_fp16  # noqa: E402
 from src.mlx_quant import release_mlx  # noqa: E402
 from src.model_io import _child, linear_name_map, quantizable_names, try_load_primary  # noqa: E402
 from src.quantize import fake_quantize_weight  # noqa: E402
 from src.safety import register_flush  # noqa: E402
+import gc
+import shutil
 
 BITS = (3, 4, 5, 6, 8)
 OUT_JSONL = RESULTS_DIR / "e1_mechanism.jsonl"
@@ -70,13 +72,26 @@ def recon_mse(orig_w: mx.array, bits: int, gs: int) -> dict:
     }
 
 
-def measure_kl(model, cal, baseline) -> float:
+def measure_kl(model, cal, baseline_paths: list[str]) -> float:
+    """Streaming KL vs spilled fp16 ref log-probs — never hold full-vocab batch in RAM."""
     kls = []
-    for bi in range(int(cal.shape[0])):
+    for bi, path in enumerate(baseline_paths):
+        log_p = mx.array(np.load(path).astype(np.float32))
         _, logits = next_token_nll(model, cal[bi : bi + 1])
         mx.eval(logits)
-        kls.append(mean_token_kl(baseline[bi], logits))
-    return float(np.mean(kls))
+        log_q = logits - mx.logsumexp(logits, axis=-1, keepdims=True)
+        mx.eval(log_q)
+        p = mx.exp(log_p)
+        kl = mx.sum(p * (log_p - log_q), axis=-1)
+        mx.eval(kl)
+        kls.append(float(kl.mean()))
+        del log_p, logits, log_q, p, kl
+        try:
+            mx.clear_cache()
+        except Exception:
+            pass
+        gc.collect()
+    return float(np.mean(kls)) if kls else 0.0
 
 
 def load_done(path: Path) -> set:
@@ -156,7 +171,15 @@ def main() -> None:
     cal, cal_meta = get_c4_cal_chunks(tokenizer, n_seq=cal_n, seq_len=cal_len, seed=SEED)
     names = quantizable_names(model)
     bits_list = list(BITS)
-    baseline = cache_baseline_logits(model, cal, batch_size=1)
+    # §0.7 B: spill ref log-probs; never cache full-vocab logits for the eval set
+    spill_dir = RESULTS_DIR / "tmp" / f"e1_ref_logprob_t{args.mem_tier}"
+    if spill_dir.exists():
+        shutil.rmtree(spill_dir, ignore_errors=True)
+    baseline_paths = spill_ref_logprobs_fp16(
+        model, cal, str(spill_dir), max_seq=int(cal.shape[0])
+    )
+    release_mlx()
+    gc.collect()
 
     done = load_done(OUT_JSONL)
     jobs = []
@@ -196,14 +219,14 @@ def main() -> None:
         if kind == "fake":
             orig.weight = fake_quantize_weight(orig_w, bits=bits, group_size=DEFAULT_GROUP_SIZE)
             mx.eval(orig.weight)
-            row["kl"] = measure_kl(model, cal, baseline)
+            row["kl"] = measure_kl(model, cal, baseline_paths)
             orig.weight = orig_w
             mx.eval(orig.weight)
         elif kind == "fake_mlx_exact":
             dq, _, _ = mlx_dequant(orig_w, bits, DEFAULT_GROUP_SIZE)
             orig.weight = dq.astype(orig_w.dtype)
             mx.eval(orig.weight)
-            row["kl"] = measure_kl(model, cal, baseline)
+            row["kl"] = measure_kl(model, cal, baseline_paths)
             orig.weight = orig_w
             mx.eval(orig.weight)
         else:
@@ -211,15 +234,16 @@ def main() -> None:
                 orig, group_size=DEFAULT_GROUP_SIZE, bits=bits, mode="affine"
             )
             set_linear(model, name, qlin)
-            row["kl"] = measure_kl(model, cal, baseline)
+            row["kl"] = measure_kl(model, cal, baseline_paths)
             set_linear(model, name, orig)
 
         with OUT_JSONL.open("a") as f:
             f.write(json.dumps(row) + "\n")
         partial["n_done"] = partial.get("n_done", 0) + 1
         live.tick(partial["n_done"])
-        if (ji + 1) % 20 == 0:
+        if (ji + 1) % 10 == 0:
             release_mlx()
+            gc.collect()
             print(f"E1 [{ji+1}/{len(jobs)}] {kind} {name} b{bits} kl={row['kl']:.5f}", flush=True)
 
     rows = load_jsonl(OUT_JSONL)
@@ -231,10 +255,12 @@ def main() -> None:
             "model_id": PRIMARY_MODEL,
             "n_rows": len(rows),
             "git_commit": git_rev(),
+            "mem_tier": args.mem_tier,
         },
     )
     del model
     release_mlx()
+    shutil.rmtree(spill_dir, ignore_errors=True)
     live.done()
     print("E1 done", summ.get("spearman_by_bit"), flush=True)
 
