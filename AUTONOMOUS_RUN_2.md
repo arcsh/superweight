@@ -52,6 +52,7 @@ Cooldown: 120 s between heavy jobs; 10 min after jobs >1 h. Session under `caffe
 | ID | Hypothesis | Config | Est. | Result |
 |---|---|---|---|---|
 | P0a | KL-knapsack@4.5 gain survives C4 cal + multi-domain eval (vs WikiText-train leak) | Qwen3-1.7B; C4 cal 8×512; kn@4.5; genuine pack 979.4 MB; eval N=64×1024; boot 5000; code=`humaneval+mbpp` (stack-smol gated) | ~3–4 h | **PASS on WikiText+C4; NULL on code** |
+| P0b | Our knapsack beats mlx-lm dynamic/mixed/GPTQ/AWQ/DWQ + llama.cpp K-quants at matched size | Same model; ~4.5 bpw; WikiText N=64 later | 5–7 h | **RUNNING** (optiq→mixed→…) |
 
 ## Health log
 

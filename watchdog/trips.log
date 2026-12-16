@@ -1,0 +1,15 @@
+2026-12-16T13:38:47.600959+00:00	action=START	reason=start	pid=72920	label=smoke	estimate_s=5.0
+2026-12-16T13:38:57.712379+00:00	action=DONE	reason=exit	rc=0	elapsed_s=10.1
+2026-12-16T13:40:05.820610+00:00	action=START	reason=start	pid=76024	label=p0a_sens	estimate_s=14400.0
+2026-12-16T13:51:48.422683+00:00	action=ATTACH	reason=attach	pid=76024	label=p0a_sens	estimate_s=14400.0	therm_min=3
+2026-12-16T13:52:17.913660+00:00	action=ATTACH	reason=attach	pid=76024	label=p0a_sens	estimate_s=14400.0	therm_min=3
+2026-12-16T13:52:28.088200+00:00	action=DONE	reason=exit	rc=0	elapsed_s=10.2
+2026-12-16T13:54:33.434736+00:00	action=START	reason=start	pid=79672	label=p0a_kn_pack	estimate_s=3600.0	therm_min=1
+2026-12-16T14:07:18.481267+00:00	action=START	reason=start	pid=81028	label=p0a_pack	estimate_s=1800.0	therm_min=1
+2026-12-16T14:17:32.639785+00:00	action=START	reason=start	pid=81890	label=p0a_eval	estimate_s=7200.0	therm_min=1
+2026-12-16T14:22:58.816945+00:00	action=START	reason=start	pid=82336	label=p0a_eval	estimate_s=7200.0	therm_min=1
+2026-12-16T14:23:08.915955+00:00	action=DONE	reason=exit	rc=1	elapsed_s=10.1
+2026-12-16T14:23:48.155931+00:00	action=START	reason=start	pid=82479	label=p0a_eval	estimate_s=7200.0	therm_min=1
+2026-12-16T14:34:31Z	action=DONE	reason=exit	rc=0	label=p0a_eval
+2026-12-16T14:34:31.258421+00:00	action=START	reason=start	pid=83765	label=p0b_optiq_mixed	estimate_s=7200.0	therm_min=1
+2026-12-16T14:36:56.530436+00:00	action=START	reason=start	pid=84795	label=p0b_mixed	estimate_s=14400.0	therm_min=1

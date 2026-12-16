@@ -14,8 +14,9 @@ build/
 .coverage
 htmlcov/
 
-# Local datasets (auto-downloaded from Hugging Face)
-data/*.txt
+# Local datasets / caches (auto-downloaded from Hugging Face)
+data/
+logs/
 
 # Model weights / caches / secrets
 *.safetensors
