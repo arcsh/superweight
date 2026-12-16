@@ -83,3 +83,11 @@ K_HOURS=16 full tier
 - `p1_sweep` `min_jsonl_lines` raised 500→1900 (500 caused false "outputs valid" after partial resume).
 
 - paper compile failed (2026-12-16T16:48:54.093143+00:00): missing pdflatex
+
+## Phase 4 launch
+- Launch UTC: 2026-12-16T16:50:39Z
+- Deadline UTC: 2026-12-17T08:50:39Z
+- K_HOURS=16
+- Soak rate: ~1.0 rows/s; P1 done; analyze done; p6 outputs already valid.
+- Cut order if needed: p8 (already omitted), then p4_llama3b, p4_qwen4b, p5, p2.
+- Framing tentative from smoke: method+analysis — will confirm after real p0b_eval.

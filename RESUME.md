@@ -1,23 +1,20 @@
-# RESUME — FINAL MISSION handoff
+# RESUME — FINAL MISSION
 
-Updated: 2026-12-16T16:08:52Z
+Updated: 2026-12-16T16:50:39Z
 
 ## Current phase
-**Phase 2 complete → entering Phase 3 soak**
+**Phase 4 launched → Phase 5 monitor+write**
 
 ## Deadline
-Not started. K_HOURS=16 clock starts at Phase 4 `supervisor.sh start`.
+Launch: 2026-12-16T16:50:39Z
+Deadline: 2026-12-17T08:50:39Z
+K_HOURS=16
 
 ## What's running
-Nothing. Selftests CLEAN.
+Supervisor (see `scripts/status.py` / STATUS.md)
 
 ## Exact next action
-1. Phase 3: `QUEUE_ONLY=p1_sweep scripts/supervisor.sh start` for 20 min soak.
-2. Every 5 min: `python scripts/status.py`; require JSONL growth, heartbeat <15s, RAM>5GB.
-3. On pass: stop, record rows/sec, commit, Phase 4.
-
-## Open problems
-- P1 JSONL at 343/~1960 — resume during soak/Phase4.
+Phase 5 cycles: status.py every 5 min; write paper; stall rule if needed.
 
 ## Continuity
-Read RESUME.md; continue FINAL_PROMPT_finish_paper.md.
+Read RESUME.md; continue FINAL_PROMPT_finish_paper.md Phase 5.
