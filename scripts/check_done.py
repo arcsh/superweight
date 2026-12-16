@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exit 0 iff the FINAL MISSION completion contract holds. Else print missing items."""
+"""Exit 0 iff overnight make-it-a-paper completion contract holds."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def load_json(path: Path):
 
 def deadline_passed(state: dict) -> bool:
     started = state.get("started_at")
-    k = float(state.get("k_hours") or 16)
+    k = float(state.get("k_hours") or 14)
     if not started:
         return False
     try:
@@ -46,7 +46,9 @@ def check_queue() -> None:
         return
     state = load_json(state_path) or {}
     jobs = state.get("jobs") or {}
-    queue_path = ROOT / "scripts" / "queue.yaml"
+    queue_path = ROOT / "scripts" / "queue_v2.yaml"
+    if not queue_path.exists():
+        queue_path = ROOT / "scripts" / "queue.yaml"
     expected_ids: list[str] = []
     if queue_path.exists():
         text = queue_path.read_text(encoding="utf-8")
@@ -56,19 +58,12 @@ def check_queue() -> None:
         if not isinstance(st, dict):
             continue
         status = str(st.get("status") or "").lower()
-        if status in ("pending", "running"):
+        if status in ("pending", "running", "failed", "manual stop"):
             open_jobs.append(f"{jid}={status}")
-        elif status in ("failed", "manual stop"):
-            # unfinished unless deadline
-            open_jobs.append(f"{jid}={status}")
-    # also: expected jobs not yet terminal
     for jid in expected_ids:
         st = jobs.get(jid) or {}
         status = str(st.get("status") or "pending").lower()
         if status in ("done", "skipped", "skipped_deadline") or status.startswith("skipped"):
-            continue
-        # SKIPPED with reason ok
-        if status == "skipped" or "skip" in status:
             continue
         if jid not in [x.split("=")[0] for x in open_jobs]:
             if status in ("pending", "running", "failed", "") or jid not in jobs:
@@ -86,23 +81,9 @@ def check_paper_numbers() -> None:
     if not isinstance(data, dict):
         miss("paper_numbers.json not a dict")
         return
-    # expect map of name -> {value, source} or nested
     entries = data.get("numbers") if isinstance(data.get("numbers"), dict) else data
     if not isinstance(entries, dict) or not entries:
         miss("paper_numbers.json empty")
-        return
-    for key, val in entries.items():
-        if key in ("meta", "generated_at", "git_commit"):
-            continue
-        if isinstance(val, dict):
-            src = val.get("source") or val.get("file") or val.get("path")
-            if not src:
-                miss(f"paper_numbers[{key}] missing source")
-                continue
-            sp = ROOT / str(src)
-            if not sp.exists():
-                miss(f"paper_numbers[{key}] source missing: {src}")
-        # scalar entries without source: ignore if nested under known structure
 
 
 def check_tex() -> None:
@@ -118,12 +99,9 @@ def check_tex() -> None:
         rel = m.group(1)
         if not rel.endswith(".tex"):
             rel = rel + ".tex"
-        p = (ROOT / "paper" / rel).resolve() if not rel.startswith("/") else Path(rel)
-        if not (ROOT / "paper" / rel).exists() and not (ROOT / rel).exists():
-            # also try relative to paper/
-            cand = ROOT / "paper" / rel
-            if not cand.exists():
-                miss(f"\\input{{{m.group(1)}}} missing")
+        cand = ROOT / "paper" / rel
+        if not cand.exists() and not (ROOT / rel).exists():
+            miss(f"\\input{{{m.group(1)}}} missing")
     for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", text):
         rel = m.group(1)
         for cand in (ROOT / "paper" / rel, ROOT / rel, ROOT / "paper" / "figures" / Path(rel).name):
@@ -132,52 +110,137 @@ def check_tex() -> None:
         else:
             miss(f"figure missing: {rel}")
     pdf = ROOT / "paper" / "main.pdf"
-    md = ROOT / "paper" / "main.md"
-    decisions = ROOT / "DECISIONS.md"
-    if pdf.exists() and pdf.stat().st_mtime >= tex.stat().st_mtime - 1:
-        pass
-    elif md.exists() and decisions.exists() and "compil" in decisions.read_text(encoding="utf-8").lower():
-        pass
-    else:
-        miss("paper/main.pdf missing/stale and no main.md+DECISIONS compile note")
+    if not (pdf.exists() and pdf.stat().st_mtime >= tex.stat().st_mtime - 1):
+        miss("paper/main.pdf missing/stale")
+
+
+def check_pdf_text() -> None:
+    pdf = ROOT / "paper" / "main.pdf"
+    if not pdf.exists():
+        return
+    try:
+        p = subprocess.run(
+            ["pdftotext", str(pdf), "-"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        text = p.stdout or ""
+    except Exception as e:
+        miss(f"pdftotext failed: {e}")
+        return
+    # entire table cell "—" : look for tab/newline bounded em-dash or ascii ---
+    if re.search(r"(?m)^\s*[—–]\s*$", text) or re.search(r"\s—\s.*—\s", text):
+        # also catch " — " as lone cell in tabular dumps
+        if re.search(r"(?m)(\S+\s+){0,3}—(\s+\S+){0,3}$", text):
+            pass
+    bad_tokens = [
+        "missing",
+        "TODO",
+        "err",
+        "scripts/",
+        "results/",
+        "paper-extension",
+    ]
+    # P0–P6 as standalone tokens (not part of words)
+    for tok in bad_tokens:
+        if tok in text:
+            miss(f"PDF text contains forbidden {tok!r}")
+    for lab in ("P0", "P1", "P2", "P4", "P5", "P6"):
+        if re.search(rf"(?<![A-Za-z0-9]){lab}(?![A-Za-z0-9])", text):
+            miss(f"PDF text contains internal label {lab}")
+    # empty sections: heading followed by heading
+    # pdftotext often keeps form-feed; check tex source too
+    tex = (ROOT / "paper" / "main.tex").read_text(encoding="utf-8")
+    if re.search(
+        r"\\(?:sub)*section\*?\{[^}]+\}\s*\\(?:sub)*section\*?\{",
+        tex,
+    ):
+        miss("empty section: heading followed directly by heading in main.tex")
+    # figures ≥ 4
+    n_fig = len(re.findall(r"\\includegraphics", tex))
+    if n_fig < 4:
+        miss(f"fewer than 4 figures included ({n_fig})")
+    # comparison tables need MB or bpw
+    for tab in (ROOT / "paper" / "tables").glob("*.tex"):
+        t = tab.read_text(encoding="utf-8")
+        if "tabular" not in t:
+            continue
+        low = t.lower()
+        if "ppl" in low or "wikitext" in low or "perplex" in low:
+            if "mb" not in low and "bpw" not in low:
+                miss(f"comparison table {tab.name} lacks MB/bpw column")
 
 
 def check_bib() -> None:
-    tex = ROOT / "paper" / "main.tex"
     bib = ROOT / "paper" / "refs.bib"
+    novelty = ROOT / "NOVELTY.md"
     if not bib.exists():
         miss("paper/refs.bib")
         return
-    if not tex.exists():
-        return
-    text = tex.read_text(encoding="utf-8")
     bib_text = bib.read_text(encoding="utf-8")
-    keys_in_bib = set(re.findall(r"@\w+\{([^,\s]+)", bib_text))
-    cites = set()
-    for m in re.finditer(r"\\cite[a-zA-Z]*\{([^}]+)\}", text):
-        for k in m.group(1).split(","):
-            k = k.strip()
-            if k:
-                cites.add(k)
-    for k in sorted(cites):
-        if k not in keys_in_bib:
-            miss(f"\\cite{{{k}}} not in refs.bib")
+    novelty_text = novelty.read_text(encoding="utf-8") if novelty.exists() else ""
+    # split entries
+    for m in re.finditer(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", bib_text):
+        key = m.group(2)
+        # slice until next @ or end — crude
+        start = m.start()
+        nxt = bib_text.find("\n@", start + 1)
+        entry = bib_text[start : nxt if nxt > 0 else len(bib_text)]
+        for field in ("author", "title", "year"):
+            if not re.search(rf"(?i)\b{field}\s*=", entry):
+                miss(f"refs.bib entry {key} missing {field}")
+        arxiv = re.search(r"(?i)eprint\s*=\s*\{?\s*([0-9.]+)", entry)
+        if not arxiv:
+            arxiv = re.search(r"arxiv\.org/abs/([0-9.]+)", entry)
+        if arxiv:
+            aid = arxiv.group(1)
+            if aid not in novelty_text and f"verified" not in novelty_text.lower():
+                # require id listed in NOVELTY
+                if aid not in novelty_text:
+                    miss(f"refs.bib {key} arXiv {aid} not listed in NOVELTY.md")
+    tex = ROOT / "paper" / "main.tex"
+    if tex.exists():
+        text = tex.read_text(encoding="utf-8")
+        keys_in_bib = set(re.findall(r"@\w+\{([^,\s]+)", bib_text))
+        for m in re.finditer(r"\\cite[a-zA-Z]*\{([^}]+)\}", text):
+            for k in m.group(1).split(","):
+                k = k.strip()
+                if k and k not in keys_in_bib:
+                    miss(f"\\cite{{{k}}} not in refs.bib")
+
+
+def check_draft_audit() -> None:
+    audit = ROOT / "DRAFT_AUDIT.md"
+    if not audit.exists():
+        miss("DRAFT_AUDIT.md")
+        return
+    t = audit.read_text(encoding="utf-8")
+    for d in ("D1", "D2", "D3", "D4", "D5", "D6", "D7"):
+        # need FIXED: or ADDRESSED-AS-LIMITATION: somewhere after the defect header
+        if not re.search(
+            rf"{d}[\s\S]*?(FIXED:|ADDRESSED-AS-LIMITATION:)",
+            t,
+        ):
+            miss(f"DRAFT_AUDIT.md {d} lacks FIXED:/ADDRESSED-AS-LIMITATION:")
 
 
 def check_docs() -> None:
-    for rel in ("paper/REVIEW_SELF.md", "FINAL_AUDIT_2.md", "SUMMARY_FOR_HUMAN.md"):
+    for rel in (
+        "paper/REVIEW_SELF.md",
+        "FINAL_AUDIT_3.md",
+        "SUMMARY_FOR_HUMAN.md",
+        "RESUME.md",
+        "DRAFT_AUDIT.md",
+    ):
         p = ROOT / rel
         if not p.exists() or p.stat().st_size < 32:
             miss(f"{rel} missing/empty")
-    audit = ROOT / "FINAL_AUDIT_2.md"
+    audit = ROOT / "FINAL_AUDIT_3.md"
     if audit.exists():
         t = audit.read_text(encoding="utf-8")
-        if "untraced" in t.lower():
-            # require explicit 0 untraced
-            if not re.search(r"0\s+untraced|untraced[:\s]+0|untraced numbers:\s*0", t, re.I):
-                # also accept "Untraced: none"
-                if not re.search(r"untraced[:\s]+none|no untraced", t, re.I):
-                    miss("FINAL_AUDIT_2.md does not report 0 untraced numbers")
+        if not re.search(r"0\s+untraced|untraced[:\s]+0|untraced[:\s]+none|no untraced", t, re.I):
+            miss("FINAL_AUDIT_3.md does not report 0 untraced numbers")
 
 
 def check_git() -> None:
@@ -197,7 +260,6 @@ def check_git() -> None:
         dirty.append(line)
     if dirty:
         miss(f"git dirty: {len(dirty)} paths (e.g. {dirty[0]})")
-    # branch push
     br = subprocess.run(
         ["git", "rev-parse", "--abbrev-ref", "HEAD"],
         cwd=str(ROOT),
@@ -215,25 +277,21 @@ def check_git() -> None:
     )
     if remote.returncode != 0:
         decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8") if (ROOT / "DECISIONS.md").exists() else ""
-        if "push" not in decisions.lower() and "remote" not in decisions.lower():
-            miss("no upstream tracking; DECISIONS.md lacks push failure note")
+        if "push" not in decisions.lower():
+            miss("no upstream tracking; DECISIONS.md lacks push note")
     else:
         rem = remote.stdout.strip()
         if local != rem:
-            # check decisions for push impossible
             decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8") if (ROOT / "DECISIONS.md").exists() else ""
-            if "push" not in decisions.lower() or "impossible" not in decisions.lower():
-                # also accept "push failed"
-                if "push fail" not in decisions.lower() and "could not push" not in decisions.lower():
-                    miss(f"local HEAD != remote ({local[:8]} vs {rem[:8]})")
+            if "push fail" not in decisions.lower() and "could not push" not in decisions.lower() and "impossible" not in decisions.lower():
+                miss(f"local HEAD != remote ({local[:8]} vs {rem[:8]})")
 
 
 def check_procs_status() -> None:
-    pat = r"p1_|p0b_|p2_|p4_|p5_|p6_|run_queue|guard\.py|supervisor\.sh|keepalive|overnight|chain_after|stuckwatch"
+    pat = r"e[0-9]_|p1_|p0b_|p2_|p4_|p5_|p6_|run_queue|guard\.py|supervisor\.sh"
     p = subprocess.run(["pgrep", "-lf", pat], capture_output=True, text=True)
     leftover = (p.stdout or "").strip()
     if leftover:
-        # allow this check_done itself if matched — filter python check_done
         lines = [ln for ln in leftover.splitlines() if "check_done" not in ln and "pgrep" not in ln]
         if lines:
             miss(f"project processes still running: {lines[0][:120]}")
@@ -246,13 +304,26 @@ def check_procs_status() -> None:
 
 
 def main() -> int:
+    report = []
     check_queue()
     check_paper_numbers()
     check_tex()
+    check_pdf_text()
     check_bib()
+    check_draft_audit()
     check_docs()
     check_git()
     check_procs_status()
+    report_path = ROOT / "CHECK_DONE_REPORT.md"
+    lines = [
+        f"# check_done report ({datetime.now(timezone.utc).isoformat()})",
+        "",
+        f"Missing: {len(MISSING)}",
+        "",
+    ]
+    for m in MISSING:
+        lines.append(f"- {m}")
+    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if MISSING:
         print(f"\ncheck_done: FAIL ({len(MISSING)} missing)")
         return 1

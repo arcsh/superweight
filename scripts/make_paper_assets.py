@@ -38,6 +38,11 @@ def load(name: str):
 
 
 def main() -> int:
+    # framing from pre-registered rules
+    framing = ROOT / "scripts" / "decide_framing.py"
+    if framing.exists():
+        subprocess.run([sys.executable, str(framing)], cwd=str(ROOT), check=False)
+
     # tables
     subprocess.run([sys.executable, str(ROOT / "scripts" / "make_paper_tables.py")], cwd=str(ROOT), check=False)
 

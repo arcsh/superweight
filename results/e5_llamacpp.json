@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "method": "Q4_K_M",
+      "mb": 1056.107177734375,
+      "bpw": 5.150737860465116,
+      "ppl": 9.8095,
+      "degradation_vs_f16": 0.3780000000000001,
+      "bytes": 1107408640,
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_M.gguf"
+    },
+    {
+      "method": "Q4_K_M_imatrix",
+      "mb": 1056.1073913574219,
+      "bpw": 5.150738902325581,
+      "ppl": 9.6192,
+      "degradation_vs_f16": 0.18769999999999953,
+      "bytes": 1107408864,
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_M_imatrix.gguf"
+    },
+    {
+      "method": "Q4_K_S",
+      "mb": 1011.075927734375,
+      "bpw": 4.931116055813954,
+      "ppl": 10.3382,
+      "degradation_vs_f16": 0.9067000000000007,
+      "bytes": 1060189952,
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S.gguf"
+    },
+    {
+      "method": "Q4_K_S_imatrix",
+      "mb": 1011.0761413574219,
+      "bpw": 4.931117097674418,
+      "ppl": 9.668,
+      "degradation_vs_f16": 0.2364999999999995,
+      "bytes": 1060190176,
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S_imatrix.gguf"
+    },
+    {
+      "method": "Q3_K_M",
+      "mb": 896.013427734375,
+      "bpw": 4.3699450046511625,
+      "ppl": 11.9942,
+      "degradation_vs_f16": 2.5626999999999995,
+      "bytes": 939538176,
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q3_K_M.gguf"
+    },
+    {
+      "method": "Q3_K_M_imatrix",
+      "mb": 896.0136413574219,
+      "bpw": 4.369946046511628,
+      "ppl": 10.1708,
+      "degradation_vs_f16": 0.7393000000000001,
+      "bytes": 939538400,
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q3_K_M_imatrix.gguf"
+    }
+  ],
+  "f16_ppl": 9.4315,
+  "f16_bytes": 3447348992,
+  "f16_mb": 3287.648193359375,
+  "source": "/Users/arcsh/super-weight/results/p0b_llamacpp.json",
+  "ok": true,
+  "git_commit": "28d37203fa92f9c822c82178799ad952180d9714"
+}

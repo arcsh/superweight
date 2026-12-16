@@ -8,7 +8,8 @@ PID_FILE="$LOCK_DIR/pid"
 LOG="$ROOT/logs/supervisor.log"
 PY="$ROOT/.venv/bin/python"
 [[ -x "$PY" ]] || PY="python3"
-K_HOURS="${K_HOURS:-16}"
+K_HOURS="${K_HOURS:-14}"
+export QUEUE_YAML="${QUEUE_YAML:-$ROOT/scripts/queue_v2.yaml}"
 mkdir -p "$ROOT/logs" "$ROOT/watchdog"
 
 _stale_lock() {

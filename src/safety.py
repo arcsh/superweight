@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import signal
 import sys
 import threading
 import time
@@ -10,11 +11,42 @@ from pathlib import Path
 
 _INIT = False
 _FLUSH_HOOKS: list = []
+_SIGTERM_INSTALLED = False
 
 
 def register_flush(fn) -> None:
-    """Register callback invoked before dead-man os._exit(3)."""
+    """Register callback invoked before dead-man os._exit(3) or SIGTERM flush."""
     _FLUSH_HOOKS.append(fn)
+
+
+def _run_flush_hooks() -> None:
+    for fn in list(_FLUSH_HOOKS):
+        try:
+            fn()
+        except Exception as e:
+            print(f"safety: flush hook error: {e}", file=sys.stderr)
+
+
+def _sigterm_handler(signum, frame) -> None:  # noqa: ARG001
+    """Flush partial JSONL/results within ~20 s then exit 143."""
+    print("safety: SIGTERM — flushing hooks", file=sys.stderr, flush=True)
+    deadline = time.time() + float(os.environ.get("SAFETY_FLUSH_DEADLINE_S", "20"))
+    _run_flush_hooks()
+    # busy-wait remainder unused; hooks should be fast
+    while time.time() < deadline and False:
+        time.sleep(0.05)
+    os._exit(143)
+
+
+def install_sigterm_flush() -> None:
+    global _SIGTERM_INSTALLED
+    if _SIGTERM_INSTALLED:
+        return
+    _SIGTERM_INSTALLED = True
+    try:
+        signal.signal(signal.SIGTERM, _sigterm_handler)
+    except Exception as e:
+        print(f"safety: SIGTERM handler install failed: {e}", file=sys.stderr)
 
 
 def check_model_fits(n_params: int, dtype: str = "float16") -> None:
@@ -102,11 +134,7 @@ def _deadman(heartbeat_path: Path, max_age_s: float = 300.0, poll_s: float = 15.
             file=sys.stderr,
             flush=True,
         )
-        for fn in list(_FLUSH_HOOKS):
-            try:
-                fn()
-            except Exception as e:
-                print(f"safety: flush hook error: {e}", file=sys.stderr)
+        _run_flush_hooks()
         os._exit(3)
 
 
@@ -115,6 +143,7 @@ def init_safety(*, light: bool = False) -> None:
 
     If GUARD_PGID unset and not light → exit 2.
     Sets MLX memory/cache caps. Starts dead-man heartbeat thread.
+    Installs SIGTERM flush handler (§0.7 C).
     """
     global _INIT
     if _INIT:
@@ -130,6 +159,7 @@ def init_safety(*, light: bool = False) -> None:
         raise SystemExit(2)
 
     _set_mlx_limits(mem_gb=14.0, cache_gb=2.0)
+    install_sigterm_flush()
 
     if light:
         return

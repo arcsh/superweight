@@ -1,0 +1,18 @@
+\section{Introduction}
+Sensitivity-driven mixed-precision quantization typically scores layers with a
+cheap simulation, then solves a knapsack under a byte budget. On unified-memory
+Apple Silicon, serving uses MLX affine \texttt{QuantizedLinear} kernels. We ask
+how much simulated sensitivity tells you about allocations that actually run.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item Reliability-corrected agreement between fake-RTN and genuine-MLX
+        per-module KL ranks across bit widths.
+  \item A mechanism probe isolating scale/bias storage as a driver of rank
+        divergence at high bits.
+  \item A size-matched Pareto frontier (MB, bpw) comparing uniforms, mlx-lm
+        mixed recipes, and knapsack packs, including negatives.
+\end{itemize}
+
+Findings follow the data under pre-registered framing rules: we do not claim a
+universal win for kernel-faithful allocation unless those rules fire.

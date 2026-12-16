@@ -83,6 +83,82 @@ def perplexity_and_kl_vs_baseline(
     return ppl, float(np.mean(kls)) if kls else 0.0
 
 
+def streaming_mean_kl(
+    model_p,
+    model_q,
+    tokens: mx.array,
+    *,
+    clear_between: bool = True,
+) -> float:
+    """Mean token KL(p||q) one sequence at a time — never hold full-vocab batch logits.
+
+    Both models should be resident. Processes tokens[i:i+1] sequentially and
+    accumulates sum KL / n_positions. Calls mx.clear_cache()+gc between seqs if asked.
+    """
+    import gc
+
+    n = int(tokens.shape[0])
+    total_kl = 0.0
+    total_tok = 0
+    for i in range(n):
+        batch = tokens[i : i + 1]
+        _, logits_p = next_token_nll(model_p, batch)
+        _, logits_q = next_token_nll(model_q, batch)
+        mx.eval(logits_p, logits_q)
+        log_p = logits_p - mx.logsumexp(logits_p, axis=-1, keepdims=True)
+        log_q = logits_q - mx.logsumexp(logits_q, axis=-1, keepdims=True)
+        p = mx.exp(log_p)
+        kl = mx.sum(p * (log_p - log_q), axis=-1)
+        mx.eval(kl)
+        total_kl += float(kl.sum())
+        total_tok += int(kl.size)
+        del logits_p, logits_q, log_p, log_q, p, kl
+        if clear_between:
+            try:
+                mx.clear_cache()
+            except Exception:
+                pass
+            gc.collect()
+    return float(total_kl / max(total_tok, 1))
+
+
+def spill_ref_logprobs_fp16(
+    model,
+    tokens: mx.array,
+    out_dir: str,
+    *,
+    max_seq: int = 32,
+) -> list[str]:
+    """When both models cannot fit: store per-seq reference log-probs in fp16 (≤ max_seq).
+
+    Returns list of file paths. Caller must delete after job.
+    """
+    import gc
+    from pathlib import Path
+
+    d = Path(out_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    paths: list[str] = []
+    n = min(int(tokens.shape[0]), max_seq)
+    for i in range(n):
+        batch = tokens[i : i + 1]
+        _, logits = next_token_nll(model, batch)
+        mx.eval(logits)
+        log_p = logits - mx.logsumexp(logits, axis=-1, keepdims=True)
+        mx.eval(log_p)
+        path = d / f"ref_logprob_{i:04d}.npy"
+        np.save(path, np.array(log_p.astype(mx.float16), dtype=np.float16))
+        paths.append(str(path))
+        del logits, log_p
+        try:
+            mx.clear_cache()
+        except Exception:
+            pass
+        gc.collect()
+    print(f"metrics: spilled {len(paths)} ref logprob files under {out_dir}", flush=True)
+    return paths
+
+
 def cache_baseline_logits(
     model,
     tokens: mx.array,

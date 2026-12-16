@@ -1,0 +1,125 @@
+# Overnight queue v2. Fit into K_HOURS−3h ≈ 11h; cut from bottom if needed.
+# est from OVERNIGHT_PROMPT; cap = 3× est. paper_assets ALWAYS (no hard deps).
+
+compute_cutoff_hours: 3
+
+jobs:
+  - id: e0_setup
+    order: 0
+    est_minutes: 30
+    cap_minutes: 90
+    command: [".venv/bin/python", "scripts/e0_setup.py"]
+    outputs: ["results/e0_setup.json"]
+    required_keys: ["ok", "steps"]
+    cooldown_s: 30
+
+  - id: e1_mechanism
+    order: 1
+    est_minutes: 30
+    cap_minutes: 90
+    depends_on: [e0_setup]
+    command: [".venv/bin/python", "scripts/e1_mechanism.py"]
+    outputs: ["results/e1_mechanism.json"]
+    required_keys: ["spearman_by_bit"]
+    cooldown_s: 60
+
+  - id: e2_reliability
+    order: 2
+    est_minutes: 60
+    cap_minutes: 180
+    depends_on: [e0_setup]
+    command: [".venv/bin/python", "scripts/e2_reliability.py"]
+    outputs: ["results/e2_reliability.json"]
+    required_keys: ["per_bit"]
+    cooldown_s: 60
+
+  - id: e3_pareto
+    order: 3
+    est_minutes: 120
+    cap_minutes: 360
+    depends_on: [e1_mechanism]
+    command: [".venv/bin/python", "scripts/e3_pareto.py"]
+    outputs: ["results/e3_pareto.json"]
+    required_keys: ["points", "matched_pairs"]
+    cooldown_s: 90
+
+  - id: e4_seeds
+    order: 4
+    est_minutes: 75
+    cap_minutes: 225
+    depends_on: [e3_pareto]
+    command: [".venv/bin/python", "scripts/e4_seeds.py"]
+    outputs: ["results/e4_seeds.json"]
+    required_keys: ["agreement_pct", "per_seed"]
+    cooldown_s: 90
+
+  - id: e5_llamacpp
+    order: 5
+    est_minutes: 15
+    cap_minutes: 45
+    command: [".venv/bin/python", "scripts/e5_llamacpp_table.py"]
+    outputs: ["results/e5_llamacpp.json"]
+    required_keys: ["rows"]
+    cooldown_s: 10
+
+  - id: e6_second_family
+    order: 6
+    est_minutes: 90
+    cap_minutes: 270
+    depends_on: [e0_setup]
+    command: [".venv/bin/python", "scripts/e6_second_family.py"]
+    outputs: ["results/e6_smol17.json"]
+    required_keys: ["model_id"]
+    cooldown_s: 90
+
+  - id: e7_qwen4b
+    order: 7
+    est_minutes: 90
+    cap_minutes: 270
+    depends_on: [e0_setup]
+    command: [".venv/bin/python", "scripts/e7_qwen4b_fix.py"]
+    outputs: ["results/e7_qwen4b.json"]
+    required_keys: ["model_id"]
+    cooldown_s: 90
+
+  - id: e8_downstream
+    order: 8
+    est_minutes: 120
+    cap_minutes: 360
+    depends_on: [e3_pareto]
+    command: [".venv/bin/python", "scripts/e8_downstream.py"]
+    outputs: ["results/e8_downstream.json"]
+    required_keys: ["tasks"]
+    cooldown_s: 60
+
+  - id: e9_relin
+    order: 9
+    est_minutes: 10
+    cap_minutes: 30
+    depends_on: [e3_pareto]
+    command: [".venv/bin/python", "scripts/e9_relin_report.py"]
+    outputs: ["results/e9_relin.json"]
+    required_keys: ["additivity_gap"]
+    cooldown_s: 30
+
+  # cut candidate if over budget — kept for now (~45 min)
+  - id: e10_dynamic
+    order: 10
+    est_minutes: 45
+    cap_minutes: 135
+    depends_on: [e0_setup]
+    command: [".venv/bin/python", "scripts/e10_dynamic_retry.py"]
+    outputs: ["results/e10_dynamic.json"]
+    required_keys: ["status"]
+    cooldown_s: 30
+
+  - id: paper_assets
+    order: 900
+    paper_assets: true
+    light: true
+    est_minutes: 20
+    cap_minutes: 60
+    # ALWAYS — no depends_on so cutoff/SKIPPED deps cannot block
+    command: [".venv/bin/python", "scripts/make_paper_assets.py"]
+    outputs: ["results/paper_numbers.json"]
+    cooldown_s: 10

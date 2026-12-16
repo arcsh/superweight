@@ -451,9 +451,64 @@ def _guard_loop(
             now = time.time()
             elapsed = now - t0
 
-            # Wall time
+            # Progress-aware wall time (§0.7 C):
+            # kill if (elapsed > 3×est AND (no progress OR projected finish > 2×est remaining))
+            # OR elapsed > 6×est absolute cap. Slow-but-progressing jobs keep running.
+            wall_abs_mult = _env_float("WATCHDOG_WALL_ABS_MULT", 6.0)
+            if estimate_s > 0 and elapsed > wall_abs_mult * estimate_s:
+                return _kill_pg_verify(pgid, "wall_time>6x_estimate", 124)
             if estimate_s > 0 and elapsed > wall_mult * estimate_s:
-                return _kill_pg_verify(pgid, "wall_time>3x_estimate", 124)
+                kill_wall = True
+                try:
+                    import json as _json
+
+                    if LIVE_STATUS.exists():
+                        st = _json.loads(LIVE_STATUS.read_text(encoding="utf-8"))
+                        rd = st.get("rows_done")
+                        rt = st.get("rows_total")
+                        lp = st.get("last_progress_utc")
+                        state_s = str(st.get("state") or "")
+                        if state_s.startswith("paused"):
+                            kill_wall = False
+                        else:
+                            stall_s = _env_float("WATCHDOG_STALL_S", 1500.0)
+                            recent = False
+                            if lp:
+                                try:
+                                    from datetime import datetime as _dt
+
+                                    tprog = _dt.fromisoformat(str(lp).replace("Z", "+00:00")).timestamp()
+                                    recent = (now - tprog) < stall_s
+                                except Exception:
+                                    recent = False
+                            rd_f = rt_f = 0.0
+                            try:
+                                if rd is not None:
+                                    rd_f = float(rd)
+                                if rt is not None:
+                                    rt_f = float(rt)
+                            except (TypeError, ValueError):
+                                pass
+                            rate = rd_f / max(elapsed, 1.0) if rd_f > 0 else 0.0
+                            proj_rem = (
+                                max(0.0, rt_f - rd_f) / rate if rate > 0 and rt_f > 0 else float("inf")
+                            )
+                            # est remaining: use original estimate as scale once past wall
+                            est_rem = max(estimate_s * 0.5, estimate_s - elapsed)
+                            progressing = recent and (rd_f > 0 or state_s in ("loading", "installing"))
+                            # keep alive if progressing and projection not hopeless vs 2×est scale
+                            if progressing and proj_rem <= 2.0 * est_rem:
+                                kill_wall = False
+                            elif progressing and (elapsed + proj_rem) <= wall_abs_mult * estimate_s:
+                                # slow but will finish before absolute cap
+                                kill_wall = False
+                            elif progressing and rt_f <= 0:
+                                # progress heartbeats without row totals — trust recent stamp
+                                kill_wall = False
+                except Exception:
+                    pass
+                if kill_wall:
+                    return _kill_pg_verify(pgid, "wall_time>3x_estimate_no_progress", 124)
 
             # Disk
             free_d = disk_free_bytes()
@@ -496,14 +551,34 @@ def _guard_loop(
             else:
                 low_mem_since = None
 
-            # Swap growth rate
+            # Swap growth rate: kill only if also low RAM / critical pressure (§0.7 C)
             su = swap_used_bytes()
             swap_hist.append((now, su))
             swap_hist = [(t, u) for t, u in swap_hist if now - t <= 300]
             if len(swap_hist) >= 2:
                 oldest_t, oldest_u = swap_hist[0]
                 if now - oldest_t >= 60 and (su - oldest_u) > 2 * GB:
-                    return _kill_pg_verify(pgid, "swap_growth>2GB/5min", 127)
+                    swap_ram_floor_gb = _env_float("WATCHDOG_SWAP_KILL_RAM_GB", 6.0)
+                    avail_now = avail_ram_bytes()
+                    crit_now = memory_pressure_critical()
+                    if avail_now < swap_ram_floor_gb * GB or crit_now:
+                        return _kill_pg_verify(
+                            pgid,
+                            "swap_growth>2GB/5min_and_low_ram",
+                            127,
+                            {
+                                "avail_gb": round(avail_now / GB, 2),
+                                "swap_delta_gb": round((su - oldest_u) / GB, 2),
+                            },
+                        )
+                    log_trip(
+                        "swap_growth_ignored_healthy_ram",
+                        "LOG",
+                        {
+                            "avail_gb": round(avail_now / GB, 2),
+                            "swap_delta_gb": round((su - oldest_u) / GB, 2),
+                        },
+                    )
 
             # Thermal v3: nominal/fair ignore; serious pause≤5min; critical TERM
             # thermal_min_notify kept for attach/legacy: if >=3, only critical acts.
