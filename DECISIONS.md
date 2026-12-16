@@ -66,3 +66,7 @@ K_HOURS=16 full tier
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
 
 - Dead-man false positive during P1: heartbeat stalled while GUARD_PID alive (poll/App Nap). Fix: heartbeat thread every 5s + dead-man only exits if heartbeat stale AND GUARD_PID dead. Partial JSONL resume OK (77 rows kept).
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+
+- Conflict: prior `p0b_sidecar` + `overnight_resume.sh` held machine / rewrote queue_state. Stopped both; **P1 before P0b** per mission priority. Sidecar stages resumable later via queue p0b_* jobs.
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
