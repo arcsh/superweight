@@ -53,4 +53,5 @@
 - Novelty via arXiv + opened pages (parallel-cli billing empty).
 - brew `llama.cpp` 1.1.1 installed for P0b Metal baselines.
 - mlx-lm 0.32.2: use `mlx_lm.dynamic_quant` / `gptq` / `awq` / `dwq` / `--quant-predicate` mixed recipes.
+- Code eval: `bigcode/the-stack-smol` gated w/o HF token → `openai_humaneval` + `google-research-datasets/mbpp` (logged).
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base

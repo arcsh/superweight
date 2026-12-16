@@ -171,50 +171,80 @@ def load_code_eval_text(
     seed: int = SEED,
     languages: Optional[List[str]] = None,
 ) -> Tuple[str, dict]:
-    """Small code eval slice from ``bigcode/the-stack-smol`` (cached)."""
-    languages = languages or ["python", "javascript", "java"]
-    cache = DATA_DIR / f"stack_smol_code_{'-'.join(languages)}_{max_files}_s{seed}.txt"
-    meta_path = DATA_DIR / f"stack_smol_code_{'-'.join(languages)}_{max_files}_s{seed}_meta.json"
+    """Code eval text from public HumanEval + MBPP (no Hub gate).
+
+    Decision: ``bigcode/the-stack-smol`` is gated without HF token; use
+    ``openai_humaneval`` + ``google-research-datasets/mbpp`` instead.
+    ``languages`` kept for API compat; unused.
+    """
+    _ = languages
+    cache = DATA_DIR / f"code_humaneval_mbpp_{max_files}_s{seed}.txt"
+    meta_path = DATA_DIR / f"code_humaneval_mbpp_{max_files}_s{seed}_meta.json"
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if cache.exists() and meta_path.exists():
         return cache.read_text(encoding="utf-8"), json.loads(meta_path.read_text(encoding="utf-8"))
 
-    from datasets import load_dataset
+    import gzip
+    import urllib.request
 
     texts: List[str] = []
-    for lang in languages:
-        try:
-            ds = load_dataset(
-                "bigcode/the-stack-smol",
-                data_dir=f"data/{lang}",
-                split="train",
-                streaming=True,
-            )
-        except Exception:
-            # fallback: default config without data_dir
-            ds = load_dataset("bigcode/the-stack-smol", split="train", streaming=True)
-        n_lang = 0
-        for row in ds:
-            content = (row.get("content") or row.get("text") or "").strip()
-            if len(content) < 100:
-                continue
-            texts.append(content)
-            n_lang += 1
-            if n_lang >= max_files // max(len(languages), 1):
-                break
-        if len(texts) >= max_files:
-            break
+    sources = []
+    # HumanEval via GitHub raw (avoids gated/legacy HF dataset ids)
+    he_url = "https://raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz"
+    he_cache = DATA_DIR / "HumanEval.jsonl.gz"
+    if not he_cache.exists():
+        urllib.request.urlretrieve(he_url, he_cache)
+    with gzip.open(he_cache, "rt", encoding="utf-8") as f:
+        for line in f:
+            row = json.loads(line)
+            prompt = (row.get("prompt") or "").strip()
+            canon = (row.get("canonical_solution") or "").strip()
+            chunk = (prompt + "\n" + canon).strip()
+            if len(chunk) >= 40:
+                texts.append(chunk)
+    sources.append({"dataset": "openai/human-eval", "url": he_url, "n": len(texts)})
+
+    n_before = len(texts)
+    try:
+        from datasets import load_dataset
+
+        mbpp = load_dataset("google-research-datasets/mbpp", "full", split="train")
+        for row in mbpp:
+            code = (row.get("code") or "").strip()
+            text = (row.get("text") or "").strip()
+            chunk = (text + "\n" + code).strip() if text else code
+            if len(chunk) >= 40:
+                texts.append(chunk)
+        # also test split
+        mbpp_te = load_dataset("google-research-datasets/mbpp", "full", split="test")
+        for row in mbpp_te:
+            code = (row.get("code") or "").strip()
+            text = (row.get("text") or "").strip()
+            chunk = (text + "\n" + code).strip() if text else code
+            if len(chunk) >= 40:
+                texts.append(chunk)
+        sources.append(
+            {
+                "dataset": "google-research-datasets/mbpp",
+                "config": "full",
+                "split": "train+test",
+                "n": len(texts) - n_before,
+            }
+        )
+    except Exception as e:
+        sources.append({"dataset": "mbpp", "error": str(e), "n": 0})
 
     rng = np.random.default_rng(seed)
     order = rng.permutation(len(texts))
     texts = [texts[i] for i in order[:max_files]]
     joined = _join_docs(texts)
     meta = {
-        "dataset": "bigcode/the-stack-smol",
-        "languages": languages,
+        "dataset": "openai_humaneval+mbpp",
+        "sources": sources,
         "n_files": len(texts),
         "seed": seed,
         "n_chars": len(joined),
+        "note": "replaced gated bigcode/the-stack-smol",
     }
     cache.write_text(joined, encoding="utf-8")
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -235,23 +265,45 @@ def get_c4_cal_chunks(
     return chunks, meta
 
 
+def _safe_tokenize_chunks(tokenizer, text: str, n_seq: int, seq_len: int, seed: int):
+    """Tokenize; shrink n_seq if corpus too short (log actual n)."""
+    if hasattr(tokenizer, "encode"):
+        ids = tokenizer.encode(text)
+        if hasattr(ids, "ids"):
+            ids = ids.ids
+        ids = list(ids)
+    else:
+        raise RuntimeError("tokenizer has no encode()")
+    max_start = len(ids) - seq_len - 1
+    if max_start <= 0:
+        # fall back to shorter sequences
+        seq_len = min(seq_len, max(64, len(ids) // 2))
+        max_start = len(ids) - seq_len - 1
+    n_use = min(n_seq, max(1, max_start))
+    tokens = tokenize_chunks(tokenizer, text, n_use, seq_len, seed=seed)
+    return tokens, {"n_seq_requested": n_seq, "n_seq_used": n_use, "seq_len": seq_len, "n_tokens": len(ids)}
+
+
 def get_eval_suite(tokenizer, *, n_seq: int = 64, seq_len: int = 1024) -> dict:
     """WikiText-2 test + C4 held-out + code; all tokenized with distinct seeds."""
     wt = _load_wikitext_split("test")
     _, c4_eval_text, c4_meta = c4_cal_eval_texts(seed=SEED)
-    code_text, code_meta = load_code_eval_text(seed=SEED + 7)
+    code_text, code_meta = load_code_eval_text(max_files=2000, seed=SEED + 7)
+    wt_tok, wt_extra = _safe_tokenize_chunks(tokenizer, wt, n_seq, seq_len, SEED + 1)
+    c4_tok, c4_extra = _safe_tokenize_chunks(tokenizer, c4_eval_text, n_seq, seq_len, SEED + 2)
+    code_tok, code_extra = _safe_tokenize_chunks(tokenizer, code_text, n_seq, seq_len, SEED + 3)
     suite = {
         "wikitext2_test": {
-            "tokens": tokenize_chunks(tokenizer, wt, n_seq, seq_len, seed=SEED + 1),
-            "meta": {"dataset": "Salesforce/wikitext", "split": "test", "seed": SEED + 1},
+            "tokens": wt_tok,
+            "meta": {"dataset": "Salesforce/wikitext", "split": "test", "seed": SEED + 1, **wt_extra},
         },
         "c4_heldout": {
-            "tokens": tokenize_chunks(tokenizer, c4_eval_text, n_seq, seq_len, seed=SEED + 2),
-            "meta": {**c4_meta, "role": "eval", "chunk_seed": SEED + 2},
+            "tokens": c4_tok,
+            "meta": {**c4_meta, "role": "eval", "chunk_seed": SEED + 2, **c4_extra},
         },
-        "code_stack_smol": {
-            "tokens": tokenize_chunks(tokenizer, code_text, n_seq, seq_len, seed=SEED + 3),
-            "meta": {**code_meta, "role": "eval", "chunk_seed": SEED + 3},
+        "code_humaneval_mbpp": {
+            "tokens": code_tok,
+            "meta": {**code_meta, "role": "eval", "chunk_seed": SEED + 3, **code_extra},
         },
     }
     return suite
