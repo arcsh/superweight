@@ -1,0 +1,8 @@
+{"name": "layers.0.mlp.down_proj", "bits": 4, "kind": "fake", "kl": 0.6396595544590931, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.mlp.down_proj", "bits": 4, "kind": "genuine", "kl": 0.04113880029147998, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.mlp.down_proj", "bits": 8, "kind": "fake", "kl": 0.8223977949730497, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.mlp.down_proj", "bits": 8, "kind": "genuine", "kl": 0.6139307413770199, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.self_attn.q_proj", "bits": 4, "kind": "fake", "kl": 0.5529757157033005, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.self_attn.q_proj", "bits": 4, "kind": "genuine", "kl": 0.8158809391232337, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.self_attn.q_proj", "bits": 8, "kind": "fake", "kl": 0.857740132340624, "cal_seed": 1042, "tag": "calB_smoke"}
+{"name": "layers.0.self_attn.q_proj", "bits": 8, "kind": "genuine", "kl": 0.7314120026359696, "cal_seed": 1042, "tag": "calB_smoke"}

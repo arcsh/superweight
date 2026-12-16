@@ -198,3 +198,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T19:33:51Z
 - stall kill t17: no progress 6s (limit 4.0)
+
+### queue 2026-12-16T19:41:51Z
+- **e0_setup**: rc=0 ok=True elapsed_min=6.4 attempt=1 mem_tier=0

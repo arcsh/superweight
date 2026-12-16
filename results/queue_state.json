@@ -1,5 +1,20 @@
 {
-  "started_at": null,
-  "jobs": {},
-  "note": "overnight v2 reset"
+  "started_at": "2026-12-16T19:35:27.093286+00:00",
+  "jobs": {
+    "e5_llamacpp": {
+      "status": "done",
+      "summary": "skipped_outputs_exist"
+    },
+    "e0_setup": {
+      "status": "done",
+      "rc": 0,
+      "elapsed_s": 384.5449619293213,
+      "finished": "2026-12-16T19:41:51.742748+00:00",
+      "summary": "rc=0 ok=True elapsed_min=6.4 attempt=1 mem_tier=0",
+      "attempts": 1,
+      "mem_tier": 0
+    }
+  },
+  "note": "overnight v2 reset",
+  "k_hours": 14.0
 }

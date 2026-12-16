@@ -1,0 +1,5 @@
+SmolLM2-1.7B tests architecture transfer under the same MLX affine path.
+Qwen3-4B re-runs genuine sensitivity with larger calibration than the prior
+$4\times256$ attempt. If the 4.5\,bpw knapsack still loses to uniform INT4 at
+matched size, we diagnose via bit histograms by module type and link to
+non-additivity of per-module KL.

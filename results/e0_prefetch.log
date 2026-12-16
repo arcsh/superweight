@@ -1,0 +1,4 @@
+CMD: /Users/arcsh/super-weight/.venv/bin/python /Users/arcsh/super-weight/results/_e0_prefetch.py
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 8 files:  12%|█▎        | 1/8 [00:00<00:05,  1.28it/s]Fetching 8 files:  62%|██████▎   | 5/8 [00:00<00:00,  6.64it/s]Fetching 8 files:  88%|████████▊ | 7/8 [00:01<00:00,  8.43it/s]Fetching 8 files:  88%|████████▊ | 7/8 [00:20<00:00,  8.43it/s]Fetching 8 files: 100%|██████████| 8/8 [05:37<00:00, 71.55s/it]Fetching 8 files: 100%|██████████| 8/8 [05:37<00:00, 42.14s/it]
+50
