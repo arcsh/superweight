@@ -1,32 +1,23 @@
 # RESUME — FINAL MISSION handoff
 
-Updated: 2026-12-16T15:55Z (UTC)
+Updated: 2026-12-16T16:08:52Z
 
 ## Current phase
-**Phase 1 complete → entering Phase 2**
+**Phase 2 complete → entering Phase 3 soak**
 
 ## Deadline
 Not started. K_HOURS=16 clock starts at Phase 4 `supervisor.sh start`.
 
 ## What's running
-Nothing. Quiesce CLEAN. No supervisor/queue/guard.
+Nothing. Selftests CLEAN.
 
 ## Exact next action
-1. Implement Phase 2a–2e (thermal policy, dead-man 300s, supervisor.sh, status.py, logits disk cache, selftests T12–T16).
-2. Pass all selftests; commit `watchdog v3: sane thermal, robust heartbeat, single supervisor`.
-3. Phase 3 soak 20 min with p1_sweep only.
+1. Phase 3: `QUEUE_ONLY=p1_sweep scripts/supervisor.sh start` for 20 min soak.
+2. Every 5 min: `python scripts/status.py`; require JSONL growth, heartbeat <15s, RAM>5GB.
+3. On pass: stop, record rows/sec, commit, Phase 4.
 
 ## Open problems
-- P1 sweep partial: 343 / ~1960 rows in `results/p1_sensitivity_p1_c4_8x512.jsonl` — DO NOT DELETE.
-- Old thermal policy paused on fair/moderate (too aggressive) — fix in 2a.
-- Babysitters retired to `scripts/_retired/`.
+- P1 JSONL at 343/~1960 — resume during soak/Phase4.
 
-## Key paths
-- Prompt: `FINAL_PROMPT_finish_paper.md`
-- Done check: `python scripts/check_done.py`
-- Inventory: `STATE_AT_RESUME.md`
-- Queue backup: `results/queue_state.prev.json`
-- Queue reset: `results/queue_state.json` (empty jobs)
-
-## Continuity command for fresh agent
-Read `RESUME.md` and continue `FINAL_PROMPT_finish_paper.md` from the phase it names.
+## Continuity
+Read RESUME.md; continue FINAL_PROMPT_finish_paper.md.
