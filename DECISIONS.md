@@ -55,3 +55,9 @@
 - mlx-lm 0.32.2: use `mlx_lm.dynamic_quant` / `gptq` / `awq` / `dwq` / `--quant-predicate` mixed recipes.
 - Code eval: `bigcode/the-stack-smol` gated w/o HF token → `openai_humaneval` + `google-research-datasets/mbpp` (logged).
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+K_HOURS=16 full tier
+
+## Session 2 (2026-12-16, K_HOURS=16)
+
+- Budget tier at t0: **full** (K≥16) → STEP1 + P1, P0b, P4, P2, P5, P6 (+P8-lite if buffer) + paper.
+- Ambiguity default: pick reasonable option, log here, continue. No waiting.
