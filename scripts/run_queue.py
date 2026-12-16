@@ -323,12 +323,13 @@ def main() -> int:
                 print(f"[queue] RETRY {jid}", flush=True)
                 rc = run_job(job, state)
                 att = int(state["jobs"][jid].get("attempts") or att)
+            if rc != 0 and not outputs_valid(job) and att < 3:
+                print(f"[queue] COOLDOWN 15min before 3rd attempt {jid}", flush=True)
+                time.sleep(900)
+                rc = run_job(job, state)
+                att = int(state["jobs"][jid].get("attempts") or att)
             if rc != 0 and not outputs_valid(job):
-                if att >= 3:
-                    mark_skipped(state, jid, f"failed after {att} attempts rc={rc}")
-                else:
-                    # leave failed; next supervisor restart may do 3rd after cooldown
-                    append_ledger(f"- **{jid}**: FAILED attempt={att}; will retry later")
+                mark_skipped(state, jid, f"failed after {att} attempts rc={rc}")
                 continue
 
         cool = float(job.get("cooldown_s") or 60)

@@ -92,3 +92,8 @@ K_HOURS=16 full tier
 - Cut order if needed: p8 (already omitted), then p4_llama3b, p4_qwen4b, p5, p2.
 - Framing tentative from smoke: method+analysis — will confirm after real p0b_eval.
 RELAUNCH 2026-12-16T16:50:56Z → 2026-12-17T08:50:56Z
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+
+## p0b_dynamic
+- Failed twice with guard rc=127 (swap_growth>2GB/5min) during mlx_lm.dynamic_quant on 24GB.
+- Will SKIPPED after 3rd attempt; paper treats dynamic as not-run / future work. Mixed recipes still available for P0b gate.
