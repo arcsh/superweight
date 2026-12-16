@@ -124,13 +124,47 @@ Fake vs genuine absolute ppls differ (12.80→12.21 for u4; 12.03→11.79 for kn
 holds. The fake-quant gap overstated the genuine gap slightly — expected when the allocator
 was tuned on a surrogate objective.
 
+## Is 0.42 just noise?
+
+We doubled the eval set to 64 matched sequences and bootstrapped the perplexity gap 5000
+times. Point estimate drops a bit (0.36) — different draw, same seed family — but the 95%
+interval sits at **[0.27, 0.46]** with **zero** bootstrap samples where uniform wins.
+Knapsack has lower mean NLL on about **80%** of sequences. Odd/even splits agree. The gap
+is small; it is not a fluke.
+
+## A second architecture
+
+`HuggingFaceTB/SmolLM2-360M` is a Llama-family model, not a Qwen. Same recipe: calibrate,
+estimate per-module KL, knapsack at 4.5 effective bits, pack with MLX, evaluate on identical
+tokens. Checkpoints land at **207.187 MB** for both uniform INT4 and knapsack — as matched
+as disk gets.
+
+On 32 sequences the CI still kisses zero. On **64×1024** it does not: ΔPPL ≈ **0.18**,
+CI **[0.06, 0.32]**. Same sign, smaller effect. Honest caveat: only about half the Smol
+sequences improve; the mean moves, the majority vote is weak. Still a real cross-family
+replication under genuine kernels.
+
+## Random is not a strategy
+
+Reshuffling knapsack's bit labels looks like a matched baseline until you notice module
+sizes differ — high bits on fat layers bloat the checkpoint. The fair test targets the
+**same byte budget**. Five budget-matched random allocations scored perplexities from
+**22 to 40**. The weight-error proxy knapsack, under that same budget, lands near uniform
+INT4 (**12.18**). Only the **KL** objective buys the **11.79**. Sensitivity guidance is
+doing the work; magnitude-ish proxies are not enough.
+
+The primary super-weight coordinate is stable across prompt leave-one-outs. The genuine
+MLX path still never protects it. The quantization win does not depend on that single
+scalar staying in fp16.
+
 ## Caveats
 
 1. Fake-quant numbers are research; genuine numbers are deployment-relevant on MLX only.
-2. Laptop-sized cal/eval subsets; comparable within this harness, not leaderboard claims.
+2. Bootstrap assumes exchangeable sequences; not a leaderboard claim.
 3. No SW protect in genuine path; embeddings force-quantized outside the knapsack.
-4. One modern primary model for the full loop; OLMo used for detection validation.
+4. Smol's gain is smaller and less consistent sequence-by-sequence than Qwen's.
 5. Additivity remains a convenient lie with a known failure mode at low budgets.
+6. We did not re-fit the knapsack on measured MLX damage, nor try GPTQ/AWQ.
 
 ## Takeaway
 
@@ -138,8 +172,9 @@ Super weights are real enough to find with an activation scan and destructive en
 magnitude-matched controls do not match their ablation. The sensitivity map turns that local
 fact into a global bit budget. On fake quant, the knapsack beat uniform 4-bit by ~0.77 ppl.
 After exporting through MLX's packed affine kernels onto a 24GB Apple Silicon box, the same
-allocation still beats uniform INT4 by ~0.42 ppl at essentially identical disk size, with a
-~1% decode tax.
+allocation still beats uniform INT4 by ~0.4 ppl at essentially identical disk size, with a
+~1% decode tax — and the gap survives bootstrap, a second architecture, and budget-matched
+random controls that completely fall apart.
 
 That is the bar we care about: not a prettier Pareto of dequantized floats, but a checkpoint
 you can reload, measure, and run.
@@ -148,4 +183,8 @@ you can reload, measure, and run.
 python scripts/phase5_genuine_quant.py
 python scripts/phase6_benchmark.py
 python scripts/check_genuine.py
+# extension
+./watchdog/run.sh python scripts/phase8_stats.py --n 64
+./watchdog/run.sh python scripts/phase9_second_model.py
+./watchdog/run.sh python scripts/phase10b_budget_random.py
 ```

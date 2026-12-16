@@ -1,0 +1,8 @@
+{
+  "n": 64,
+  "seq_len": 1024,
+  "seed": 43,
+  "split": "test",
+  "n_boot": 5000,
+  "matched_across_methods": true
+}

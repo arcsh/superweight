@@ -1,0 +1,1234 @@
+{
+  "model_id": "HuggingFaceTB/SmolLM2-360M",
+  "hypothesis": "Sensitivity-guided knapsack@4.5 beats uniform INT4 on a second, architecturally different model under genuine MLX quantization.",
+  "seed": 42,
+  "stages": {
+    "sensitivity": {
+      "path": "/Users/arcsh/super-weight/results/sensitivity_smollm2-360m.jsonl",
+      "ok": true
+    }
+  },
+  "n_layers": 32,
+  "n_modules": 224,
+  "knapsack": {
+    "budget_ebpw": 4.5,
+    "eff_bits": 4.5,
+    "predicted_kl": 0.4850354790687561,
+    "alloc": {
+      "layers.9.self_attn.v_proj": 8,
+      "layers.9.self_attn.q_proj": 4,
+      "layers.9.self_attn.o_proj": 3,
+      "layers.9.self_attn.k_proj": 3,
+      "layers.9.mlp.up_proj": 4,
+      "layers.9.mlp.gate_proj": 4,
+      "layers.9.mlp.down_proj": 3,
+      "layers.8.self_attn.v_proj": 4,
+      "layers.8.self_attn.q_proj": 4,
+      "layers.8.self_attn.o_proj": 3,
+      "layers.8.self_attn.k_proj": 4,
+      "layers.8.mlp.up_proj": 4,
+      "layers.8.mlp.gate_proj": 4,
+      "layers.8.mlp.down_proj": 4,
+      "layers.7.self_attn.v_proj": 8,
+      "layers.7.self_attn.q_proj": 3,
+      "layers.7.self_attn.o_proj": 3,
+      "layers.7.self_attn.k_proj": 3,
+      "layers.7.mlp.up_proj": 4,
+      "layers.7.mlp.gate_proj": 4,
+      "layers.7.mlp.down_proj": 3,
+      "layers.6.self_attn.v_proj": 8,
+      "layers.6.self_attn.q_proj": 4,
+      "layers.6.self_attn.o_proj": 3,
+      "layers.6.self_attn.k_proj": 4,
+      "layers.6.mlp.up_proj": 4,
+      "layers.6.mlp.gate_proj": 4,
+      "layers.6.mlp.down_proj": 4,
+      "layers.5.self_attn.v_proj": 4,
+      "layers.5.self_attn.q_proj": 3,
+      "layers.5.self_attn.o_proj": 4,
+      "layers.5.self_attn.k_proj": 8,
+      "layers.5.mlp.up_proj": 4,
+      "layers.5.mlp.gate_proj": 4,
+      "layers.5.mlp.down_proj": 4,
+      "layers.4.self_attn.v_proj": 8,
+      "layers.4.self_attn.q_proj": 4,
+      "layers.4.self_attn.o_proj": 4,
+      "layers.4.self_attn.k_proj": 4,
+      "layers.4.mlp.up_proj": 4,
+      "layers.4.mlp.gate_proj": 4,
+      "layers.4.mlp.down_proj": 4,
+      "layers.31.self_attn.v_proj": 8,
+      "layers.31.self_attn.q_proj": 4,
+      "layers.31.self_attn.o_proj": 3,
+      "layers.31.self_attn.k_proj": 3,
+      "layers.31.mlp.up_proj": 8,
+      "layers.31.mlp.gate_proj": 8,
+      "layers.31.mlp.down_proj": 8,
+      "layers.30.self_attn.v_proj": 4,
+      "layers.30.self_attn.q_proj": 3,
+      "layers.30.self_attn.o_proj": 4,
+      "layers.30.self_attn.k_proj": 4,
+      "layers.30.mlp.up_proj": 8,
+      "layers.30.mlp.gate_proj": 4,
+      "layers.30.mlp.down_proj": 4,
+      "layers.3.self_attn.v_proj": 8,
+      "layers.3.self_attn.q_proj": 4,
+      "layers.3.self_attn.o_proj": 4,
+      "layers.3.self_attn.k_proj": 3,
+      "layers.3.mlp.up_proj": 4,
+      "layers.3.mlp.gate_proj": 3,
+      "layers.3.mlp.down_proj": 8,
+      "layers.29.self_attn.v_proj": 8,
+      "layers.29.self_attn.q_proj": 4,
+      "layers.29.self_attn.o_proj": 3,
+      "layers.29.self_attn.k_proj": 4,
+      "layers.29.mlp.up_proj": 4,
+      "layers.29.mlp.gate_proj": 4,
+      "layers.29.mlp.down_proj": 4,
+      "layers.28.self_attn.v_proj": 4,
+      "layers.28.self_attn.q_proj": 4,
+      "layers.28.self_attn.o_proj": 3,
+      "layers.28.self_attn.k_proj": 4,
+      "layers.28.mlp.up_proj": 4,
+      "layers.28.mlp.gate_proj": 4,
+      "layers.28.mlp.down_proj": 4,
+      "layers.27.self_attn.v_proj": 4,
+      "layers.27.self_attn.q_proj": 4,
+      "layers.27.self_attn.o_proj": 3,
+      "layers.27.self_attn.k_proj": 4,
+      "layers.27.mlp.up_proj": 4,
+      "layers.27.mlp.gate_proj": 4,
+      "layers.27.mlp.down_proj": 4,
+      "layers.26.self_attn.v_proj": 8,
+      "layers.26.self_attn.q_proj": 4,
+      "layers.26.self_attn.o_proj": 4,
+      "layers.26.self_attn.k_proj": 3,
+      "layers.26.mlp.up_proj": 3,
+      "layers.26.mlp.gate_proj": 4,
+      "layers.26.mlp.down_proj": 4,
+      "layers.25.self_attn.v_proj": 8,
+      "layers.25.self_attn.q_proj": 4,
+      "layers.25.self_attn.o_proj": 3,
+      "layers.25.self_attn.k_proj": 4,
+      "layers.25.mlp.up_proj": 4,
+      "layers.25.mlp.gate_proj": 4,
+      "layers.25.mlp.down_proj": 4,
+      "layers.24.self_attn.v_proj": 4,
+      "layers.24.self_attn.q_proj": 3,
+      "layers.24.self_attn.o_proj": 4,
+      "layers.24.self_attn.k_proj": 4,
+      "layers.24.mlp.up_proj": 4,
+      "layers.24.mlp.gate_proj": 3,
+      "layers.24.mlp.down_proj": 4,
+      "layers.23.self_attn.v_proj": 8,
+      "layers.23.self_attn.q_proj": 4,
+      "layers.23.self_attn.o_proj": 4,
+      "layers.23.self_attn.k_proj": 8,
+      "layers.23.mlp.up_proj": 4,
+      "layers.23.mlp.gate_proj": 4,
+      "layers.23.mlp.down_proj": 4,
+      "layers.22.self_attn.v_proj": 8,
+      "layers.22.self_attn.q_proj": 4,
+      "layers.22.self_attn.o_proj": 4,
+      "layers.22.self_attn.k_proj": 8,
+      "layers.22.mlp.up_proj": 4,
+      "layers.22.mlp.gate_proj": 4,
+      "layers.22.mlp.down_proj": 4,
+      "layers.21.self_attn.v_proj": 8,
+      "layers.21.self_attn.q_proj": 4,
+      "layers.21.self_attn.o_proj": 4,
+      "layers.21.self_attn.k_proj": 8,
+      "layers.21.mlp.up_proj": 4,
+      "layers.21.mlp.gate_proj": 3,
+      "layers.21.mlp.down_proj": 4,
+      "layers.20.self_attn.v_proj": 8,
+      "layers.20.self_attn.q_proj": 4,
+      "layers.20.self_attn.o_proj": 4,
+      "layers.20.self_attn.k_proj": 4,
+      "layers.20.mlp.up_proj": 3,
+      "layers.20.mlp.gate_proj": 4,
+      "layers.20.mlp.down_proj": 4,
+      "layers.2.self_attn.v_proj": 4,
+      "layers.2.self_attn.q_proj": 4,
+      "layers.2.self_attn.o_proj": 4,
+      "layers.2.self_attn.k_proj": 4,
+      "layers.2.mlp.up_proj": 3,
+      "layers.2.mlp.gate_proj": 3,
+      "layers.2.mlp.down_proj": 4,
+      "layers.19.self_attn.v_proj": 8,
+      "layers.19.self_attn.q_proj": 4,
+      "layers.19.self_attn.o_proj": 3,
+      "layers.19.self_attn.k_proj": 4,
+      "layers.19.mlp.up_proj": 4,
+      "layers.19.mlp.gate_proj": 3,
+      "layers.19.mlp.down_proj": 3,
+      "layers.18.self_attn.v_proj": 8,
+      "layers.18.self_attn.q_proj": 4,
+      "layers.18.self_attn.o_proj": 4,
+      "layers.18.self_attn.k_proj": 4,
+      "layers.18.mlp.up_proj": 4,
+      "layers.18.mlp.gate_proj": 3,
+      "layers.18.mlp.down_proj": 4,
+      "layers.17.self_attn.v_proj": 8,
+      "layers.17.self_attn.q_proj": 4,
+      "layers.17.self_attn.o_proj": 3,
+      "layers.17.self_attn.k_proj": 3,
+      "layers.17.mlp.up_proj": 4,
+      "layers.17.mlp.gate_proj": 3,
+      "layers.17.mlp.down_proj": 3,
+      "layers.16.self_attn.v_proj": 8,
+      "layers.16.self_attn.q_proj": 3,
+      "layers.16.self_attn.o_proj": 4,
+      "layers.16.self_attn.k_proj": 4,
+      "layers.16.mlp.up_proj": 4,
+      "layers.16.mlp.gate_proj": 3,
+      "layers.16.mlp.down_proj": 4,
+      "layers.15.self_attn.v_proj": 8,
+      "layers.15.self_attn.q_proj": 4,
+      "layers.15.self_attn.o_proj": 4,
+      "layers.15.self_attn.k_proj": 3,
+      "layers.15.mlp.up_proj": 3,
+      "layers.15.mlp.gate_proj": 4,
+      "layers.15.mlp.down_proj": 4,
+      "layers.14.self_attn.v_proj": 4,
+      "layers.14.self_attn.q_proj": 4,
+      "layers.14.self_attn.o_proj": 4,
+      "layers.14.self_attn.k_proj": 3,
+      "layers.14.mlp.up_proj": 3,
+      "layers.14.mlp.gate_proj": 4,
+      "layers.14.mlp.down_proj": 4,
+      "layers.13.self_attn.v_proj": 8,
+      "layers.13.self_attn.q_proj": 4,
+      "layers.13.self_attn.o_proj": 4,
+      "layers.13.self_attn.k_proj": 4,
+      "layers.13.mlp.up_proj": 4,
+      "layers.13.mlp.gate_proj": 3,
+      "layers.13.mlp.down_proj": 4,
+      "layers.12.self_attn.v_proj": 4,
+      "layers.12.self_attn.q_proj": 4,
+      "layers.12.self_attn.o_proj": 3,
+      "layers.12.self_attn.k_proj": 4,
+      "layers.12.mlp.up_proj": 4,
+      "layers.12.mlp.gate_proj": 3,
+      "layers.12.mlp.down_proj": 4,
+      "layers.11.self_attn.v_proj": 4,
+      "layers.11.self_attn.q_proj": 4,
+      "layers.11.self_attn.o_proj": 4,
+      "layers.11.self_attn.k_proj": 8,
+      "layers.11.mlp.up_proj": 3,
+      "layers.11.mlp.gate_proj": 3,
+      "layers.11.mlp.down_proj": 3,
+      "layers.10.self_attn.v_proj": 3,
+      "layers.10.self_attn.q_proj": 4,
+      "layers.10.self_attn.o_proj": 4,
+      "layers.10.self_attn.k_proj": 4,
+      "layers.10.mlp.up_proj": 3,
+      "layers.10.mlp.gate_proj": 4,
+      "layers.10.mlp.down_proj": 4,
+      "layers.1.self_attn.v_proj": 8,
+      "layers.1.self_attn.q_proj": 4,
+      "layers.1.self_attn.o_proj": 4,
+      "layers.1.self_attn.k_proj": 4,
+      "layers.1.mlp.up_proj": 3,
+      "layers.1.mlp.gate_proj": 4,
+      "layers.1.mlp.down_proj": 4,
+      "layers.0.self_attn.v_proj": 8,
+      "layers.0.self_attn.q_proj": 3,
+      "layers.0.self_attn.o_proj": 4,
+      "layers.0.self_attn.k_proj": 3,
+      "layers.0.mlp.up_proj": 4,
+      "layers.0.mlp.gate_proj": 3,
+      "layers.0.mlp.down_proj": 4
+    },
+    "bit_hist": {
+      "2": 0,
+      "3": 53,
+      "4": 140,
+      "8": 31
+    }
+  },
+  "checkpoints": {
+    "uniform_int4": {
+      "path": "/Users/arcsh/super-weight/checkpoints/smollm2-360m-uniform-int4",
+      "mb": 207.186913,
+      "mlx_bpw": 4.501983300477319,
+      "verify": {
+        "n_quantized_linear": 224,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "4": 225
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.31.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              120
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              320
+            ],
+            "scales_shape": [
+              960,
+              40
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              120
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              120
+            ],
+            "scales_shape": [
+              960,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              320,
+              120
+            ],
+            "scales_shape": [
+              320,
+              15
+            ]
+          }
+        ],
+        "uniform_bits": 4,
+        "group_size": 64,
+        "mode": "affine",
+        "checkpoint_dir": "/Users/arcsh/super-weight/checkpoints/smollm2-360m-uniform-int4",
+        "checkpoint_bytes": 207186913,
+        "mlx_bits_per_weight": 4.501983300477319
+      }
+    },
+    "knapsack_4_5": {
+      "path": "/Users/arcsh/super-weight/checkpoints/smollm2-360m-knapsack-4.5",
+      "mb": 207.186857,
+      "mlx_bpw": 4.501983300477319,
+      "verify": {
+        "n_quantized_linear": 224,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "8": 31,
+          "3": 53,
+          "4": 141
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.31.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              240
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              640
+            ],
+            "scales_shape": [
+              960,
+              40
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              240
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              90
+            ],
+            "scales_shape": [
+              960,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              320,
+              240
+            ],
+            "scales_shape": [
+              320,
+              15
+            ]
+          }
+        ],
+        "bit_map": {
+          "model.layers.9.self_attn.v_proj": 8,
+          "model.layers.9.self_attn.q_proj": 4,
+          "model.layers.9.self_attn.o_proj": 3,
+          "model.layers.9.self_attn.k_proj": 3,
+          "model.layers.9.mlp.up_proj": 4,
+          "model.layers.9.mlp.gate_proj": 4,
+          "model.layers.9.mlp.down_proj": 3,
+          "model.layers.8.self_attn.v_proj": 4,
+          "model.layers.8.self_attn.q_proj": 4,
+          "model.layers.8.self_attn.o_proj": 3,
+          "model.layers.8.self_attn.k_proj": 4,
+          "model.layers.8.mlp.up_proj": 4,
+          "model.layers.8.mlp.gate_proj": 4,
+          "model.layers.8.mlp.down_proj": 4,
+          "model.layers.7.self_attn.v_proj": 8,
+          "model.layers.7.self_attn.q_proj": 3,
+          "model.layers.7.self_attn.o_proj": 3,
+          "model.layers.7.self_attn.k_proj": 3,
+          "model.layers.7.mlp.up_proj": 4,
+          "model.layers.7.mlp.gate_proj": 4,
+          "model.layers.7.mlp.down_proj": 3,
+          "model.layers.6.self_attn.v_proj": 8,
+          "model.layers.6.self_attn.q_proj": 4,
+          "model.layers.6.self_attn.o_proj": 3,
+          "model.layers.6.self_attn.k_proj": 4,
+          "model.layers.6.mlp.up_proj": 4,
+          "model.layers.6.mlp.gate_proj": 4,
+          "model.layers.6.mlp.down_proj": 4,
+          "model.layers.5.self_attn.v_proj": 4,
+          "model.layers.5.self_attn.q_proj": 3,
+          "model.layers.5.self_attn.o_proj": 4,
+          "model.layers.5.self_attn.k_proj": 8,
+          "model.layers.5.mlp.up_proj": 4,
+          "model.layers.5.mlp.gate_proj": 4,
+          "model.layers.5.mlp.down_proj": 4,
+          "model.layers.4.self_attn.v_proj": 8,
+          "model.layers.4.self_attn.q_proj": 4,
+          "model.layers.4.self_attn.o_proj": 4,
+          "model.layers.4.self_attn.k_proj": 4,
+          "model.layers.4.mlp.up_proj": 4,
+          "model.layers.4.mlp.gate_proj": 4,
+          "model.layers.4.mlp.down_proj": 4,
+          "model.layers.31.self_attn.v_proj": 8,
+          "model.layers.31.self_attn.q_proj": 4,
+          "model.layers.31.self_attn.o_proj": 3,
+          "model.layers.31.self_attn.k_proj": 3,
+          "model.layers.31.mlp.up_proj": 8,
+          "model.layers.31.mlp.gate_proj": 8,
+          "model.layers.31.mlp.down_proj": 8,
+          "model.layers.30.self_attn.v_proj": 4,
+          "model.layers.30.self_attn.q_proj": 3,
+          "model.layers.30.self_attn.o_proj": 4,
+          "model.layers.30.self_attn.k_proj": 4,
+          "model.layers.30.mlp.up_proj": 8,
+          "model.layers.30.mlp.gate_proj": 4,
+          "model.layers.30.mlp.down_proj": 4,
+          "model.layers.3.self_attn.v_proj": 8,
+          "model.layers.3.self_attn.q_proj": 4,
+          "model.layers.3.self_attn.o_proj": 4,
+          "model.layers.3.self_attn.k_proj": 3,
+          "model.layers.3.mlp.up_proj": 4,
+          "model.layers.3.mlp.gate_proj": 3,
+          "model.layers.3.mlp.down_proj": 8,
+          "model.layers.29.self_attn.v_proj": 8,
+          "model.layers.29.self_attn.q_proj": 4,
+          "model.layers.29.self_attn.o_proj": 3,
+          "model.layers.29.self_attn.k_proj": 4,
+          "model.layers.29.mlp.up_proj": 4,
+          "model.layers.29.mlp.gate_proj": 4,
+          "model.layers.29.mlp.down_proj": 4,
+          "model.layers.28.self_attn.v_proj": 4,
+          "model.layers.28.self_attn.q_proj": 4,
+          "model.layers.28.self_attn.o_proj": 3,
+          "model.layers.28.self_attn.k_proj": 4,
+          "model.layers.28.mlp.up_proj": 4,
+          "model.layers.28.mlp.gate_proj": 4,
+          "model.layers.28.mlp.down_proj": 4,
+          "model.layers.27.self_attn.v_proj": 4,
+          "model.layers.27.self_attn.q_proj": 4,
+          "model.layers.27.self_attn.o_proj": 3,
+          "model.layers.27.self_attn.k_proj": 4,
+          "model.layers.27.mlp.up_proj": 4,
+          "model.layers.27.mlp.gate_proj": 4,
+          "model.layers.27.mlp.down_proj": 4,
+          "model.layers.26.self_attn.v_proj": 8,
+          "model.layers.26.self_attn.q_proj": 4,
+          "model.layers.26.self_attn.o_proj": 4,
+          "model.layers.26.self_attn.k_proj": 3,
+          "model.layers.26.mlp.up_proj": 3,
+          "model.layers.26.mlp.gate_proj": 4,
+          "model.layers.26.mlp.down_proj": 4,
+          "model.layers.25.self_attn.v_proj": 8,
+          "model.layers.25.self_attn.q_proj": 4,
+          "model.layers.25.self_attn.o_proj": 3,
+          "model.layers.25.self_attn.k_proj": 4,
+          "model.layers.25.mlp.up_proj": 4,
+          "model.layers.25.mlp.gate_proj": 4,
+          "model.layers.25.mlp.down_proj": 4,
+          "model.layers.24.self_attn.v_proj": 4,
+          "model.layers.24.self_attn.q_proj": 3,
+          "model.layers.24.self_attn.o_proj": 4,
+          "model.layers.24.self_attn.k_proj": 4,
+          "model.layers.24.mlp.up_proj": 4,
+          "model.layers.24.mlp.gate_proj": 3,
+          "model.layers.24.mlp.down_proj": 4,
+          "model.layers.23.self_attn.v_proj": 8,
+          "model.layers.23.self_attn.q_proj": 4,
+          "model.layers.23.self_attn.o_proj": 4,
+          "model.layers.23.self_attn.k_proj": 8,
+          "model.layers.23.mlp.up_proj": 4,
+          "model.layers.23.mlp.gate_proj": 4,
+          "model.layers.23.mlp.down_proj": 4,
+          "model.layers.22.self_attn.v_proj": 8,
+          "model.layers.22.self_attn.q_proj": 4,
+          "model.layers.22.self_attn.o_proj": 4,
+          "model.layers.22.self_attn.k_proj": 8,
+          "model.layers.22.mlp.up_proj": 4,
+          "model.layers.22.mlp.gate_proj": 4,
+          "model.layers.22.mlp.down_proj": 4,
+          "model.layers.21.self_attn.v_proj": 8,
+          "model.layers.21.self_attn.q_proj": 4,
+          "model.layers.21.self_attn.o_proj": 4,
+          "model.layers.21.self_attn.k_proj": 8,
+          "model.layers.21.mlp.up_proj": 4,
+          "model.layers.21.mlp.gate_proj": 3,
+          "model.layers.21.mlp.down_proj": 4,
+          "model.layers.20.self_attn.v_proj": 8,
+          "model.layers.20.self_attn.q_proj": 4,
+          "model.layers.20.self_attn.o_proj": 4,
+          "model.layers.20.self_attn.k_proj": 4,
+          "model.layers.20.mlp.up_proj": 3,
+          "model.layers.20.mlp.gate_proj": 4,
+          "model.layers.20.mlp.down_proj": 4,
+          "model.layers.2.self_attn.v_proj": 4,
+          "model.layers.2.self_attn.q_proj": 4,
+          "model.layers.2.self_attn.o_proj": 4,
+          "model.layers.2.self_attn.k_proj": 4,
+          "model.layers.2.mlp.up_proj": 3,
+          "model.layers.2.mlp.gate_proj": 3,
+          "model.layers.2.mlp.down_proj": 4,
+          "model.layers.19.self_attn.v_proj": 8,
+          "model.layers.19.self_attn.q_proj": 4,
+          "model.layers.19.self_attn.o_proj": 3,
+          "model.layers.19.self_attn.k_proj": 4,
+          "model.layers.19.mlp.up_proj": 4,
+          "model.layers.19.mlp.gate_proj": 3,
+          "model.layers.19.mlp.down_proj": 3,
+          "model.layers.18.self_attn.v_proj": 8,
+          "model.layers.18.self_attn.q_proj": 4,
+          "model.layers.18.self_attn.o_proj": 4,
+          "model.layers.18.self_attn.k_proj": 4,
+          "model.layers.18.mlp.up_proj": 4,
+          "model.layers.18.mlp.gate_proj": 3,
+          "model.layers.18.mlp.down_proj": 4,
+          "model.layers.17.self_attn.v_proj": 8,
+          "model.layers.17.self_attn.q_proj": 4,
+          "model.layers.17.self_attn.o_proj": 3,
+          "model.layers.17.self_attn.k_proj": 3,
+          "model.layers.17.mlp.up_proj": 4,
+          "model.layers.17.mlp.gate_proj": 3,
+          "model.layers.17.mlp.down_proj": 3,
+          "model.layers.16.self_attn.v_proj": 8,
+          "model.layers.16.self_attn.q_proj": 3,
+          "model.layers.16.self_attn.o_proj": 4,
+          "model.layers.16.self_attn.k_proj": 4,
+          "model.layers.16.mlp.up_proj": 4,
+          "model.layers.16.mlp.gate_proj": 3,
+          "model.layers.16.mlp.down_proj": 4,
+          "model.layers.15.self_attn.v_proj": 8,
+          "model.layers.15.self_attn.q_proj": 4,
+          "model.layers.15.self_attn.o_proj": 4,
+          "model.layers.15.self_attn.k_proj": 3,
+          "model.layers.15.mlp.up_proj": 3,
+          "model.layers.15.mlp.gate_proj": 4,
+          "model.layers.15.mlp.down_proj": 4,
+          "model.layers.14.self_attn.v_proj": 4,
+          "model.layers.14.self_attn.q_proj": 4,
+          "model.layers.14.self_attn.o_proj": 4,
+          "model.layers.14.self_attn.k_proj": 3,
+          "model.layers.14.mlp.up_proj": 3,
+          "model.layers.14.mlp.gate_proj": 4,
+          "model.layers.14.mlp.down_proj": 4,
+          "model.layers.13.self_attn.v_proj": 8,
+          "model.layers.13.self_attn.q_proj": 4,
+          "model.layers.13.self_attn.o_proj": 4,
+          "model.layers.13.self_attn.k_proj": 4,
+          "model.layers.13.mlp.up_proj": 4,
+          "model.layers.13.mlp.gate_proj": 3,
+          "model.layers.13.mlp.down_proj": 4,
+          "model.layers.12.self_attn.v_proj": 4,
+          "model.layers.12.self_attn.q_proj": 4,
+          "model.layers.12.self_attn.o_proj": 3,
+          "model.layers.12.self_attn.k_proj": 4,
+          "model.layers.12.mlp.up_proj": 4,
+          "model.layers.12.mlp.gate_proj": 3,
+          "model.layers.12.mlp.down_proj": 4,
+          "model.layers.11.self_attn.v_proj": 4,
+          "model.layers.11.self_attn.q_proj": 4,
+          "model.layers.11.self_attn.o_proj": 4,
+          "model.layers.11.self_attn.k_proj": 8,
+          "model.layers.11.mlp.up_proj": 3,
+          "model.layers.11.mlp.gate_proj": 3,
+          "model.layers.11.mlp.down_proj": 3,
+          "model.layers.10.self_attn.v_proj": 3,
+          "model.layers.10.self_attn.q_proj": 4,
+          "model.layers.10.self_attn.o_proj": 4,
+          "model.layers.10.self_attn.k_proj": 4,
+          "model.layers.10.mlp.up_proj": 3,
+          "model.layers.10.mlp.gate_proj": 4,
+          "model.layers.10.mlp.down_proj": 4,
+          "model.layers.1.self_attn.v_proj": 8,
+          "model.layers.1.self_attn.q_proj": 4,
+          "model.layers.1.self_attn.o_proj": 4,
+          "model.layers.1.self_attn.k_proj": 4,
+          "model.layers.1.mlp.up_proj": 3,
+          "model.layers.1.mlp.gate_proj": 4,
+          "model.layers.1.mlp.down_proj": 4,
+          "model.layers.0.self_attn.v_proj": 8,
+          "model.layers.0.self_attn.q_proj": 3,
+          "model.layers.0.self_attn.o_proj": 4,
+          "model.layers.0.self_attn.k_proj": 3,
+          "model.layers.0.mlp.up_proj": 4,
+          "model.layers.0.mlp.gate_proj": 3,
+          "model.layers.0.mlp.down_proj": 4
+        },
+        "group_size": 64,
+        "mode": "affine",
+        "checkpoint_dir": "/Users/arcsh/super-weight/checkpoints/smollm2-360m-knapsack-4.5",
+        "checkpoint_bytes": 207186857,
+        "mlx_bits_per_weight": 4.501983300477319
+      }
+    },
+    "uniform_int3": {
+      "path": "/Users/arcsh/super-weight/checkpoints/smollm2-360m-uniform-int3",
+      "mb": 161.966652,
+      "mlx_bpw": 3.50215576138839,
+      "verify": {
+        "n_quantized_linear": 224,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "3": 225
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.31.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              90
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              240
+            ],
+            "scales_shape": [
+              960,
+              40
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              90
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              90
+            ],
+            "scales_shape": [
+              960,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              320,
+              90
+            ],
+            "scales_shape": [
+              320,
+              15
+            ]
+          }
+        ],
+        "uniform_bits": 3,
+        "group_size": 64,
+        "mode": "affine",
+        "checkpoint_dir": "/Users/arcsh/super-weight/checkpoints/smollm2-360m-uniform-int3",
+        "checkpoint_bytes": 161966652,
+        "mlx_bits_per_weight": 3.50215576138839
+      }
+    }
+  },
+  "size_match": {
+    "u4_mb": 207.186913,
+    "kn_mb": 207.186857,
+    "rel_diff": 2.7028734194578276e-07
+  },
+  "methods": {
+    "fp16": {
+      "ppl": 12.739678414361885,
+      "mean_nll": 2.542236328125,
+      "per_seq_nll": [
+        2.578125,
+        2.515625,
+        3.046875,
+        1.8203125,
+        2.296875,
+        2.375,
+        2.796875,
+        2.21875,
+        2.625,
+        2.453125,
+        3.078125,
+        2.1875,
+        2.953125,
+        2.28125,
+        2.125,
+        2.40625,
+        2.8125,
+        2.3125,
+        2.328125,
+        2.84375,
+        2.71875,
+        3.09375,
+        2.578125,
+        2.546875,
+        2.65625,
+        3.015625,
+        2.0,
+        3.09375,
+        2.25,
+        2.34375,
+        2.59375,
+        2.40625
+      ]
+    },
+    "uniform_int4": {
+      "ppl": 17.177446320894656,
+      "mean_nll": 2.8408203125,
+      "per_seq_nll": [
+        2.859375,
+        2.828125,
+        3.359375,
+        2.015625,
+        2.5,
+        2.6875,
+        3.125,
+        2.5,
+        2.890625,
+        2.796875,
+        3.453125,
+        2.484375,
+        3.21875,
+        2.578125,
+        2.421875,
+        2.75,
+        3.125,
+        2.59375,
+        2.640625,
+        3.171875,
+        3.03125,
+        3.4375,
+        2.9375,
+        2.84375,
+        2.9375,
+        3.296875,
+        2.28125,
+        3.390625,
+        2.5,
+        2.640625,
+        2.90625,
+        2.703125
+      ],
+      "storage": {
+        "n_quantized_linear": 224,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "4": 225
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.31.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              120
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              320
+            ],
+            "scales_shape": [
+              960,
+              40
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              120
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              120
+            ],
+            "scales_shape": [
+              960,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              320,
+              120
+            ],
+            "scales_shape": [
+              320,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    "knapsack_4_5": {
+      "ppl": 16.985428275622194,
+      "mean_nll": 2.82958984375,
+      "per_seq_nll": [
+        2.78125,
+        2.78125,
+        3.34375,
+        2.046875,
+        2.484375,
+        2.6875,
+        3.109375,
+        2.484375,
+        2.890625,
+        2.78125,
+        3.375,
+        2.484375,
+        3.21875,
+        2.5625,
+        2.453125,
+        2.671875,
+        3.125,
+        2.640625,
+        2.625,
+        3.171875,
+        3.015625,
+        3.421875,
+        2.875,
+        2.78125,
+        2.953125,
+        3.3125,
+        2.3125,
+        3.4375,
+        2.515625,
+        2.640625,
+        2.859375,
+        2.703125
+      ],
+      "storage": {
+        "n_quantized_linear": 224,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "8": 31,
+          "3": 53,
+          "4": 141
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.31.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              240
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              640
+            ],
+            "scales_shape": [
+              960,
+              40
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              240
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              90
+            ],
+            "scales_shape": [
+              960,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              320,
+              240
+            ],
+            "scales_shape": [
+              320,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    "uniform_int3": {
+      "ppl": 68.19594746434481,
+      "mean_nll": 4.21826171875,
+      "per_seq_nll": [
+        4.125,
+        4.09375,
+        4.8125,
+        3.328125,
+        3.9375,
+        3.90625,
+        4.3125,
+        3.828125,
+        4.3125,
+        4.0625,
+        4.78125,
+        3.875,
+        4.71875,
+        4.0,
+        3.84375,
+        3.953125,
+        4.375,
+        3.859375,
+        4.0,
+        4.625,
+        4.28125,
+        4.96875,
+        4.21875,
+        4.5625,
+        4.375,
+        4.84375,
+        3.59375,
+        4.9375,
+        3.890625,
+        4.15625,
+        4.21875,
+        4.1875
+      ],
+      "storage": {
+        "n_quantized_linear": 224,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "3": 225
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.31.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              90
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              240
+            ],
+            "scales_shape": [
+              960,
+              40
+            ]
+          },
+          {
+            "name": "model.layers.31.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2560,
+              90
+            ],
+            "scales_shape": [
+              2560,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              960,
+              90
+            ],
+            "scales_shape": [
+              960,
+              15
+            ]
+          },
+          {
+            "name": "model.layers.31.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              320,
+              90
+            ],
+            "scales_shape": [
+              320,
+              15
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "eval": {
+    "n": 32,
+    "seq_len": 1024,
+    "seed": 43
+  },
+  "comparison": {
+    "delta_ppl": 0.19129961081355518,
+    "ci95": [
+      -0.009036944940581507,
+      0.39801703173761627
+    ],
+    "p_le_0": 0.036
+  },
+  "summary": {
+    "fp16_ppl": 12.739678414361885,
+    "u4_ppl": 17.177446320894656,
+    "kn_ppl": 16.985428275622194,
+    "u3_ppl": 68.19594746434481,
+    "delta_ppl_u4_minus_kn": 0.19201804527246225,
+    "delta_ci95": [
+      -0.009036944940581507,
+      0.39801703173761627
+    ],
+    "u4_mb": 207.186913,
+    "kn_mb": 207.186857
+  },
+  "elapsed_sec": 264.88947892189026
+}
