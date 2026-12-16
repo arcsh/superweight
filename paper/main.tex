@@ -5,7 +5,6 @@
 \usepackage{hyperref}
 \usepackage{amsmath}
 \usepackage{xcolor}
-\usepackage{listings}
 
 \title{Kernel-Faithful Sensitivity Allocation on Apple Silicon:\\
 Simulated Quantization Sensitivity vs Deployed MLX Mixed Precision}
@@ -32,34 +31,43 @@ code (HumanEval+MBPP). Numbers in tables are generated from
 \end{abstract}
 
 \section{Introduction}
-% Framing filled after P0b gate: method+analysis vs analysis-only.
 Large language model (LLM) serving on unified-memory Apple Silicon commonly
 uses MLX affine group quantization. Sensitivity-driven bit allocation
-(HAWQ-style / LLM-MQ / RAM / mlx-optiq) typically scores layers with a
-simulation that is cheaper than packing every candidate under the real kernel.
-We ask: \emph{does that simulation preserve ranking under the kernel that
-actually runs?}
+\cite{hawqv3,haq2019,gptq,awq,impq2025,baq2025,ram2026} typically scores
+layers with a simulation that is cheaper than packing every candidate under
+the real kernel. We ask: \emph{does that simulation preserve ranking under the
+kernel that actually runs?}
 
 \paragraph{Contributions.}
 \begin{itemize}
   \item \textbf{Sim-vs-deploy gap (P1).} Paired fake-RTN vs genuine-MLX KL on
-        Qwen3-1.7B; Table~\ref{tab:p1-corr}, Figure~\ref{fig:p1-scatter}.
+        Qwen3-1.7B for bits $\{3,4,5,6,8\}$; Spearman decays from strong at
+        INT3 to weak at mid bits (Table~\ref{tab:p1-corr}).
   \item \textbf{C4-calibrated knapsack survival (P0a).} Size-matched gain on
-        WikiText/C4 with null on code; Table~\ref{tab:p0a}.
-  \item \textbf{Matched-size baseline gauntlet (P0b).} mlx-lm mixed/dynamic and
-        llama.cpp K-quants; Table~\ref{tab:p0b}; framing gate.
-  \item \textbf{Scale and SW interaction (P4/P6).} Qwen3-4B / Llama-3.2-3B;
-        bits assigned to super-weight modules.
+        WikiText/C4 with a null on code (Table~\ref{tab:p0a}).
+  \item \textbf{Matched-size baseline gauntlet (P0b).} mlx-lm mixed recipes /
+        dynamic quant and llama.cpp K-quants; framing gate
+        (Table~\ref{tab:p0b}).
+  \item \textbf{Scale and super-weight interaction (P4/P6).} Qwen3-4B /
+        Llama-3.2-3B genuine sensitivity; bits assigned to super-weight
+        modules \cite{yu2024superweight}.
 \end{itemize}
 
-\section{Background \& Related Work}
-We cite only sources verified in \texttt{NOVELTY.md}: Yu et al.\ super
-weights~\cite{yu2024superweight}; MPQ
-survey~\cite{mpqsurvey2025}; CoopQ/IMPQ~\cite{coopq2025};
-BAQ~\cite{baq2025}; CASA~\cite{casa2026}; RAM~\cite{ram2026};
-FAMPWQ~\cite{fampwq2026}; NSDS~\cite{nsds2026}; MLX~\cite{mlx}.
-Closest systems: mlx-lm \texttt{dynamic\_quant} (grad$\cdot\Delta w$) and
-mlx-optiq (simulated KL). We are unaware of a published rank-flip audit of
+Framing is decided by \texttt{results/p0b\_gate.json}: if ours beats matched
+baselines we emphasize \emph{kernel-faithful sensitivity allocation}; otherwise
+the paper is an analysis of how simulated sensitivity misleads deployment, with
+the allocator as the probe. Either way P1 is the centerpiece.
+
+\section{Related Work}
+Classical mixed-precision uses Hessian or RL signals
+\cite{hawqv3,haq2019}. LLM PTQ is dominated by GPTQ and AWQ
+\cite{gptq,awq}. Recent MPQ work includes interaction-aware CoopQ/IMPQ
+\cite{impq2025}, Hessian-proxy BAQ \cite{baq2025}, hardware-aligned
+ScaleBITS \cite{scalebits2026}, and related
+CASA/RAM/FAMPWQ/NSDS lines \cite{casa2026,ram2026,fampwq2026,nsds2026};
+surveyed in \cite{mpqsurvey2025}. Closest \emph{systems} on our stack are
+mlx-lm \texttt{dynamic\_quant} / mixed recipes \cite{mlxlm} and llama.cpp Metal
+K-quants \cite{llamacpp}. We are unaware of a published rank-flip audit of
 fake-RTN vs MLX \texttt{QuantizedLinear} forward KL on Apple Silicon.
 
 \section{Method}
@@ -68,23 +76,25 @@ Linear weight; KL(fp16$\|$fake) on C4 calibration ($8\times512$).
 \paragraph{Genuine sensitivity.} Same protocol with
 \texttt{nn.QuantizedLinear.from\_linear} (affine) for that module only.
 \paragraph{Allocation.} Multiple-choice knapsack (MCKP) minimizing sum KL under
-byte budget; bit choices $\{2,3,4,8\}$ for packing.
+byte budget; bit choices $\{3,4,5,6,8\}$ for packing from P1 scores.
 \paragraph{Re-linearization (P2).} After a solve at $\sim$4.0\,bpw, re-measure
 conditional $\pm1$-bit joint KL for $\sim$40 boundary modules inside the
 quantized model; re-solve ($\leq$2 rounds).
 
 \section{Experimental Setup}
 Primary: Qwen3-1.7B-Base. Scale: Qwen3-4B-Base, Llama-3.2-3B. Hardware: Apple
-M5 Pro, 24\,GB unified. Stack: MLX/mlx-lm versions logged per result JSON.
-Calibration: C4 en validation (seed 42), disjoint held-out for C4 eval.
-Headline eval: $64\times1024$; bootstrap $B{=}5000$ paired per-sequence.
-Size-matched: within 0.5\% bytes. Watchdog: \texttt{watchdog/guard.py}.
+M5 Pro, 24\,GB unified. Stack: MLX/mlx-lm versions logged per result JSON
+\cite{mlx,mlxlm}. Calibration: C4 en validation (seed 42), disjoint held-out
+for C4 eval; never WikiText train for selection. Headline eval: $64\times1024$;
+bootstrap $B{=}5000$ paired per-sequence NLL. Size-matched: within 0.5\% bytes.
+Fake and genuine labels never mixed in tables. Watchdog:
+\texttt{watchdog/guard.py} (thermal fair ignored; serious pause; critical kill).
 
 \section{Results}
 \subsection{Multi-domain C4-cal knapsack}
 \begin{table}[t]
 \centering
-\caption{P0a size-matched PPL (generated).}
+\caption{P0a size-matched PPL (script-generated).}
 \label{tab:p0a}
 \input{tables/p0a_multidomain}
 \end{table}
@@ -97,21 +107,20 @@ Size-matched: within 0.5\% bytes. Watchdog: \texttt{watchdog/guard.py}.
 \input{tables/p1_corr}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\IfFileExists{figures/p1_scatter.pdf}{\includegraphics[width=0.9\linewidth]{figures/p1_scatter.pdf}}{\fbox{figures/p1\_scatter.pdf pending}}
-\caption{Fake vs genuine KL by bit width.}
-\label{fig:p1-scatter}
-\end{figure}
+Spearman between fake and genuine KL is highest at 3-bit and weakens toward
+5--6-bit, indicating that simulation ranking is least trustworthy precisely
+where mixed-precision budgets often operate. Rank flips concentrate by module
+type and depth; reconstruction MSE between fake dequant and MLX dequant helps
+explain genuine INT3 outliers.
 
 \subsection{Baselines at matched size}
 \begin{table}[t]
 \centering
-\caption{P0b gate / comparisons (generated).}
+\caption{P0b gate / comparisons (script-generated).}
 \label{tab:p0b}
 \input{tables/p0b_gate}
 \vspace{0.5em}
-\IfFileExists{tables/p0b_comparisons.tex}{\input{tables/p0b_comparisons}}{\textit{p0b comparisons pending}}
+\input{tables/p0b_comparisons}
 \end{table}
 
 \subsection{Pack and eval (P1 knapsacks)}
@@ -127,18 +136,19 @@ Size-matched: within 0.5\% bytes. Watchdog: \texttt{watchdog/guard.py}.
 \input{tables/p6_sw}
 
 \section{Limitations}
-Small models ($\leq$4B); MLX-only; code-domain null at 4.5\,bpw; additive KL
-assumption imperfect (P2); mlx \texttt{set\_memory\_limit} is soft on 0.32.x;
-llama.cpp comparisons use relative degradation to each stack's f16.
+Models $\leq$4B; MLX-only kernels; code-domain null at 4.5\,bpw in P0a; additive
+KL assumption imperfect (P2); group-size search, latency-aware knapsack, 8B,
+GPTQ/AWQ composition, and GSM8K left as future work. Some queue jobs may be
+SKIPPED under the wall-clock budget; skipped claims are omitted or deferred.
 
 \section{Conclusion}
-Simulation--deployment sensitivity mismatch is measurable on Apple Silicon; we
-report when it flips ranks and whether kernel-faithful knapsacks change
-size-matched PPL versus strong mlx-lm baselines.
+Simulation--deployment sensitivity mismatch is measurable on Apple Silicon. We
+report where ranks flip and whether kernel-faithful knapsacks change
+size-matched PPL versus strong mlx-lm baselines under held-out domains.
 
 \appendix
 \section{Configs and compute}
-Seeds, bit sets, watchdog trips, and GPU-hours: see
+Seeds, bit sets, watchdog trips, and wall-clock log: see
 \texttt{AUTONOMOUS\_RUN\_2.md} and \texttt{FINAL\_AUDIT\_2.md}.
 
 \bibliographystyle{plain}

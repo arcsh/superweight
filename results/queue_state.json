@@ -1,15 +1,23 @@
 {
-  "started_at": null,
+  "started_at": "2026-12-16T16:50:56.413179+00:00",
   "k_hours": 16.0,
   "jobs": {
     "p1_sweep": {
       "status": "done",
-      "summary": "outputs valid after soak"
+      "summary": "skipped_outputs_exist"
     },
     "p1_analyze": {
       "status": "done",
-      "summary": "outputs valid"
+      "summary": "skipped_outputs_exist"
+    },
+    "p1_pack_eval": {
+      "status": "done",
+      "rc": 0,
+      "elapsed_s": 845.7673621177673,
+      "finished": "2026-12-16T17:05:02.184286+00:00",
+      "summary": "rc=0 ok=True elapsed_min=14.1 attempt=1",
+      "attempts": 1
     }
   },
-  "note": "Phase4 launch prep \u2014 smoke artifacts archived"
+  "note": "Phase4 relaunch after only_args unbound-variable fix"
 }

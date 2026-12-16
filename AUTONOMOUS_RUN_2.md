@@ -118,3 +118,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 - Detach fix required (start_new_session). Attempt1 died with agent shell.
 - Attempt2: 20 min stable. Rows 765→    1960. ~1.2 rows/s.
 - Thermal serious pauses occurred and resumed correctly; no exit 3; heartbeat fresh; RAM>5GB.
+
+### queue 2026-12-16T17:05:02Z
+- **p1_pack_eval**: rc=0 ok=True elapsed_min=14.1 attempt=1

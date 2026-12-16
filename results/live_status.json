@@ -1,10 +1,11 @@
 {
-  "job": "p1_sweep",
-  "rows_done": 1960,
-  "rows_total": 1960,
+  "job": "p1_pack_eval",
+  "rows_done": null,
+  "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
   "state": "done",
-  "pid": 6855,
-  "guard_pid": 6851,
-  "updated_utc": "2026-12-16T16:32:18.232636+00:00"
+  "pid": 12473,
+  "guard_pid": 12469,
+  "updated_utc": "2026-12-16T17:05:02.158634+00:00",
+  "thermal_level": 1
 }

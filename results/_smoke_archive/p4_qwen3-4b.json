@@ -1,0 +1,6 @@
+{
+  "tag": "qwen3-4b",
+  "smoke": true,
+  "ok": true,
+  "git_commit": "616ff2a638229de99c4166344db0912638e84ceb"
+}
