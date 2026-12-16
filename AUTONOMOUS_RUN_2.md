@@ -179,3 +179,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T18:42:29Z
 - **p2_relin**: rc=127 ok=False elapsed_min=3.0 attempt=1
+
+### queue 2026-12-16T18:48:03Z
+- **p2_relin**: rc=127 ok=False elapsed_min=2.9 attempt=1
