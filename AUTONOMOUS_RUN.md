@@ -107,9 +107,9 @@
 6. Negatives: additivity fail; Smol weak per-seq win rate; INT3 genuine harsh; no SW protect in deploy path; label-random ≠ size-matched.
 7. Unproven: larger models; GPTQ/AWQ; genuine-damage objective; group-size sweep.
 8. Credible contribution — **yes**.
-9. Final commit hash — `aff2c4f09138bef56a69a9eab54d5ca052b79b0d` (update if amend).
+9. Final commit hash — `2178a9d17d7be25d01d70d528fa8d00bfe6817ac` (docs tip-fix may follow).
 10. Left: genuine-damage knapsack; bigger models if RAM allows.
 
 ### Post-commit
 
-- Local commit `aff2c4f` on `main`. Push to `origin/main` next.
+- Pushed `2178a9d` to `origin/main` (verified via `git ls-remote`).
