@@ -70,7 +70,8 @@ def run_model(model_id: str, tag: str, *, smoke: bool, budget: float = 4.5) -> d
     check_model_fits(n_params, "bfloat16")
 
     found, _ = find_super_weights(model, tokenizer)
-    cal_n, cal_len = (2, 128) if smoke else (8, 512)
+    # ponytail: 8×512 + 4B bf16 blows 24GB (guard rc=126). Cap cal; upgrade path: spill logits.
+    cal_n, cal_len = (2, 128) if smoke else (4, 256)
     cal, cal_meta = get_c4_cal_chunks(tokenizer, n_seq=cal_n, seq_len=cal_len, seed=SEED)
     names = quantizable_names(model)
     if smoke:

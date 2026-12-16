@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T18:57:48.408832+00:00",
-  "git_commit": "79abb1f9c26650fa3704b960b994cb8a595dae43",
+  "generated_at": "2026-12-16T19:03:08.109832+00:00",
+  "git_commit": "aad1e15e82d36bb4fb6255d080f6793196d92d11",
   "numbers": {
     "p0a_exists": {
       "value": true,
@@ -49,6 +49,54 @@
     "p1_sweep_rows": {
       "value": 1960,
       "source": "results/p1_sensitivity_p1_c4_8x512.jsonl"
+    },
+    "p1_wikitext2_test_uniform_int4_ppl": {
+      "value": 12.442501646291271,
+      "source": "results/p1_eval.json"
+    },
+    "p1_c4_heldout_uniform_int4_ppl": {
+      "value": 18.119209181366735,
+      "source": "results/p1_eval.json"
+    },
+    "p1_code_humaneval_mbpp_uniform_int4_ppl": {
+      "value": 3.065587581335028,
+      "source": "results/p1_eval.json"
+    },
+    "p2_additivity_gap": {
+      "value": -0.5578134626150131,
+      "source": "results/p2_relin.json"
+    },
+    "p2_predicted_sum_kl": {
+      "value": 0.9477060407400131,
+      "source": "results/p2_relin.json"
+    },
+    "p2_joint_kl": {
+      "value": 0.389892578125,
+      "source": "results/p2_relin.json"
+    },
+    "p6_sw_module": {
+      "value": "layers.2.mlp.down_proj",
+      "source": "results/p6_superweight.json"
+    },
+    "p4_tag": {
+      "value": "qwen3-4b",
+      "source": "results/p4_qwen3-4b.json"
+    },
+    "p5_has_results": {
+      "value": true,
+      "source": "results/p5_downstream.json"
+    },
+    "budget_3_5": {
+      "value": 3.5,
+      "source": "results/p1_eval.json"
+    },
+    "budget_4_0": {
+      "value": 4.0,
+      "source": "results/p1_eval.json"
+    },
+    "budget_4_5": {
+      "value": 4.5,
+      "source": "results/p1_eval.json"
     }
   }
 }

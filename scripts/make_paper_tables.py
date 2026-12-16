@@ -101,7 +101,7 @@ def table_p0b_gate():
         for mid, boot in mids.items():
             ci = boot.get("ci95") or [None, None]
             rows.append(
-                f"{dom} & {mid.replace('_',' ')} & {fmt(boot.get('delta_ppl'))} & "
+                f"{dom.replace('_', r'\_')} & {mid.replace('_',' ')} & {fmt(boot.get('delta_ppl'))} & "
                 f"[{fmt(ci[0])}, {fmt(ci[1])}] & {fmt(boot.get('win_frac'))} \\\\"
             )
     if len(rows) == 4:  # header only
@@ -147,7 +147,7 @@ def table_p1_eval():
                 continue
             boot = models.get(f"boot_u4_minus_{mid}") or {}
             lines.append(
-                f"{dom} & {mid.replace('_','@')} & {fmt(row.get('ppl'))} & "
+                f"{dom.replace('_', r'\_')} & {mid.replace('_','@')} & {fmt(row.get('ppl'))} & "
                 f"{fmt(boot.get('delta_ppl') if isinstance(boot, dict) else None)} \\\\"
             )
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -187,11 +187,42 @@ def table_p5():
     if not d:
         write("p5_downstream.tex", "% missing p5_downstream.json")
         return
+    results = d.get("results") or {}
     lines = [
-        r"\begin{verbatim}",
-        json.dumps(d.get("results"), indent=2)[:4000],
-        r"\end{verbatim}",
+        r"\begin{tabular}{llc}",
+        r"\toprule",
+        r"Model & Task & Status \\",
+        r"\midrule",
     ]
+    any_ok = False
+    for model, tasks in results.items():
+        if not isinstance(tasks, dict):
+            continue
+        for task, row in tasks.items():
+            if not isinstance(row, dict):
+                continue
+            rc = row.get("rc")
+            acc = row.get("acc") or row.get("accuracy") or row.get("score")
+            if acc is not None:
+                any_ok = True
+                lines.append(
+                    f"{str(model).replace('_', r'\_')} & {str(task).replace('_', r'\_')} & {fmt(acc)} \\\\"
+                )
+            else:
+                err = "fail"
+                tail = str(row.get("tail") or "")
+                if "lm_eval" in tail:
+                    err = "missing lm\\_eval"
+                elif rc is not None:
+                    err = f"rc={rc}"
+                lines.append(
+                    f"{str(model).replace('_', r'\_')} & {str(task).replace('_', r'\_')} & {err} \\\\"
+                )
+    if not results:
+        lines.append(r"--- & --- & no results \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    if not any_ok:
+        lines.append(r"% P5 produced no scores; dependency failure (see DECISIONS).")
     write("p5_downstream.tex", "\n".join(lines))
 
 
@@ -200,13 +231,15 @@ def table_p6():
     if not d:
         write("p6_sw.tex", "% missing p6_superweight.json")
         return
+    sw = str(d.get("sw_module") or "").replace("_", r"\_")
+    coords = str(d.get("sw_coords")).replace("_", r"\_")
     lines = [
         r"\begin{tabular}{ll}",
         r"\toprule",
         r"Field & Value \\",
         r"\midrule",
-        f"SW module & \\texttt{{{d.get('sw_module')}}} \\\\",
-        f"SW coords & {d.get('sw_coords')} \\\\",
+        f"SW module & \\texttt{{{sw}}} \\\\",
+        f"SW coords & {coords} \\\\",
         r"\bottomrule",
         r"\end{tabular}",
     ]

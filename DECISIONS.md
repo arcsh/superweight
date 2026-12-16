@@ -105,3 +105,21 @@ RELAUNCH 2026-12-16T16:50:56Z → 2026-12-17T08:50:56Z
 ## Framing (from results/p0b_gate.json)
 - Choice: **method+analysis (kernel-faithful sensitivity allocation)**
 - ours_wins_matched: true (after real p0b_eval, not smoke)
+
+## P4 cal size
+- Full 8×512 on Qwen3-4B tripped low-mem (rc=126). Switched to 4×256 C4 cal for P4 only; document in paper limitations.
+
+## P4 Llama-3.2-3B
+- SKIPPED: HuggingFace gated model, no HF_TOKEN / not accepted license in this environment.
+- Qwen3-4B completed with cal 4×256.
+
+- paper compile failed (2026-12-16T18:57:48.688792+00:00): missing pdflatex
+
+- paper compile failed (2026-12-16T19:02:15.931748+00:00): missing pdflatex
+
+## Phase 6 closeout (2026-12-16T19:35Z)
+- Paper PDF compiled with tectonic after escaping `_` in tables and sanitizing p5 table (lm_eval missing → status rows only).
+- p5_downstream: outputs validated structurally but no accuracies; treat as not-run for claims.
+- p2_relin: valid `additivity_gap` kept; duplicate restart thrash stopped; orphans killed.
+- Framing locked: method+analysis (kernel-faithful allocation).
+- Future work: lm_eval P5, Llama gated model, dynamic_quant, p8 seeds, gs/latency/8B/GPTQ-AWQ/GSM8K.

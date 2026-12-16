@@ -228,43 +228,58 @@ def main():
         )
         items = items2
 
+    out["final_alloc"] = alloc
+    # Persist additivity before optional pack/eval (eval must not erase core result).
+    save_json(RESULTS_DIR / "p2_relin.json", out)
+
     # pack + eval vs P1 genuine@4.0 if present
     if not args.smoke:
-        dest = CHECKPOINTS_DIR / "p2_qwen3-1.7b_relin_b4.0"
-        bit_map = {knapsack_key_to_mlx_path(k): int(v) for k, v in alloc.items()}
-        if not (dest / "config.json").exists():
-            quantize_and_save(model, PRIMARY_MODEL, dest, bit_map=bit_map)
-        del model
-        release_mlx()
-        suite = get_eval_suite(
-            mlx_load(PRIMARY_MODEL)[1], n_seq=32, seq_len=1024
-        )
-        release_mlx()
-        out["eval"] = {}
-        for label, path in (
-            ("relin", dest),
-            ("p1_genuine_4.0", CHECKPOINTS_DIR / "p1_qwen3-1.7b_genuine_b4.0"),
-            ("uniform", CHECKPOINTS_DIR / "qwen3-1.7b-uniform-int4"),
-        ):
-            if not Path(path).exists():
-                continue
-            m, _ = mlx_load(str(path))
-            out["eval"][label] = {}
-            for domain, tokens in suite.items():
-                nlls = [
-                    float(next_token_nll(m, tokens[i : i + 1])[0].mean())
-                    for i in range(int(tokens.shape[0]))
-                ]
-                mx.eval(mx.array(0.0))
-                out["eval"][label][domain] = float(np.exp(np.mean(nlls)))
-            del m
+        try:
+            dest = CHECKPOINTS_DIR / "p2_qwen3-1.7b_relin_b4.0"
+            bit_map = {knapsack_key_to_mlx_path(k): int(v) for k, v in alloc.items()}
+            if not (dest / "config.json").exists():
+                quantize_and_save(model, PRIMARY_MODEL, dest, bit_map=bit_map)
+            del model
             release_mlx()
+            _m, tokenizer = mlx_load(PRIMARY_MODEL)
+            del _m
+            release_mlx()
+            suite = get_eval_suite(tokenizer, n_seq=32, seq_len=1024)
+            out["eval"] = {}
+            for label, path in (
+                ("relin", dest),
+                ("p1_genuine_4.0", CHECKPOINTS_DIR / "p1_qwen3-1.7b_genuine_b4.0"),
+                ("uniform", CHECKPOINTS_DIR / "qwen3-1.7b-uniform-int4"),
+            ):
+                if not Path(path).exists():
+                    continue
+                m, _ = mlx_load(str(path))
+                out["eval"][label] = {}
+                for domain, payload in suite.items():
+                    tokens = (
+                        payload["tokens"]
+                        if isinstance(payload, dict) and "tokens" in payload
+                        else payload
+                    )
+                    nlls = []
+                    for i in range(int(tokens.shape[0])):
+                        nll, _ = next_token_nll(m, tokens[i : i + 1])
+                        mx.eval(nll)
+                        nlls.append(float(nll.mean()))
+                    out["eval"][label][domain] = float(np.exp(np.mean(nlls)))
+                del m
+                release_mlx()
+            save_json(RESULTS_DIR / "p2_relin.json", out)
+        except Exception as e:
+            out["eval_error"] = repr(e)
+            save_json(RESULTS_DIR / "p2_relin.json", out)
+            print(f"P2 eval failed (additivity kept): {e}", flush=True)
     else:
-        del model
+        try:
+            del model
+        except Exception:
+            pass
         release_mlx()
-
-    out["final_alloc"] = alloc
-    save_json(RESULTS_DIR / "p2_relin.json", out)
     if args.smoke:
         save_json(RESULTS_DIR / "p2_smoke_ok.json", {"ok": True})
     print("P2 done", flush=True)
