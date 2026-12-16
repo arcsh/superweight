@@ -1,11 +1,11 @@
 {
-  "job": "p4_qwen4b",
+  "job": "p4_llama3b",
   "rows_done": null,
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
   "state": "done",
-  "pid": 18072,
-  "guard_pid": 18068,
-  "updated_utc": "2026-12-16T17:45:43.006080+00:00",
+  "pid": 20051,
+  "guard_pid": 20047,
+  "updated_utc": "2026-12-16T17:47:53.378871+00:00",
   "thermal_level": 1
 }
