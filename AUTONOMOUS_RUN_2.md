@@ -185,3 +185,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T18:54:33Z
 - **p2_relin**: rc=127 ok=False elapsed_min=3.0 attempt=1
+
+### queue 2026-12-16T18:57:58Z
+- **paper_assets**: rc=0 ok=True elapsed_min=1.0 attempt=1

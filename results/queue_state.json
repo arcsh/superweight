@@ -42,11 +42,19 @@
       "summary": "skipped_outputs_exist"
     },
     "p2_relin": {
-      "status": "failed",
-      "rc": 127,
-      "elapsed_s": 182.9836242198944,
-      "finished": "2026-12-16T18:54:33.866966+00:00",
-      "summary": "rc=127 ok=False elapsed_min=3.0 attempt=1",
+      "status": "done",
+      "summary": "skipped_outputs_exist"
+    },
+    "p6_sw": {
+      "status": "done",
+      "summary": "skipped_outputs_exist"
+    },
+    "paper_assets": {
+      "status": "done",
+      "rc": 0,
+      "elapsed_s": 60.6450572013855,
+      "finished": "2026-12-16T18:57:58.403674+00:00",
+      "summary": "rc=0 ok=True elapsed_min=1.0 attempt=1",
       "attempts": 1
     }
   },
