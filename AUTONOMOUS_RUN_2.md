@@ -173,3 +173,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T18:25:13Z
 - **p4_llama3b**: rc=1 ok=False elapsed_min=0.2 attempt=2
+
+### queue 2026-12-16T18:34:54Z
+- **p2_relin**: rc=1 ok=False elapsed_min=8.7 attempt=1

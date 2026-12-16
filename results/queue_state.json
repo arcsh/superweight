@@ -29,23 +29,24 @@
     },
     "p4_qwen4b": {
       "status": "done",
-      "rc": 0,
-      "elapsed_s": 493.3059821128845,
-      "finished": "2026-12-16T18:22:50.692572+00:00",
-      "summary": "rc=0 ok=True elapsed_min=8.2 attempt=2",
-      "attempts": 2
+      "summary": "skipped_outputs_exist"
     },
     "p4_llama3b": {
-      "status": "failed",
-      "rc": 1,
-      "elapsed_s": 10.177449941635132,
-      "finished": "2026-12-16T18:25:13.929132+00:00",
-      "summary": "rc=1 ok=False elapsed_min=0.2 attempt=2",
+      "status": "SKIPPED",
+      "reason": "HF gated repo meta-llama/Llama-3.2-3B requires auth (401)",
+      "finished": "2026-12-16T18:26:04.815755+00:00",
       "attempts": 2
     },
     "p5_downstream": {
-      "status": "pending",
-      "started": "2026-12-16T17:49:53.523376+00:00",
+      "status": "done",
+      "summary": "skipped_outputs_exist"
+    },
+    "p2_relin": {
+      "status": "failed",
+      "rc": 1,
+      "elapsed_s": 523.2255141735077,
+      "finished": "2026-12-16T18:34:54.531448+00:00",
+      "summary": "rc=1 ok=False elapsed_min=8.7 attempt=1",
       "attempts": 1
     }
   },
