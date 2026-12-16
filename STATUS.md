@@ -1,10 +1,10 @@
-# STATUS  (2026-12-16T18:31:23Z)
+# STATUS  (2026-12-16T18:39:32Z)
 
-supervisor: pid=26163 state=Ss
-run_queue: [(26179, 'S'), (26180, 'S')]
-guard: [(26181, 'S')]
-job: p2_relin state=running progress=None/None last_progress_age=70s pid=26185 log_age=70s
-heartbeat_age: 0.6s
+supervisor: pid=27830 state=Ss
+run_queue: [(27846, 'S'), (27847, 'S')]
+guard: [(27848, 'S')]
+job: p2_relin state=running progress=None/None last_progress_age=4s pid=27852 log_age=4s
+heartbeat_age: 1.0s
 
 ## Queue
 started_at=2026-12-16T16:50:56.413179+00:00 k_hours=16.0
@@ -23,16 +23,16 @@ started_at=2026-12-16T16:50:56.413179+00:00 k_hours=16.0
 
 ## Host
 thermal: nominal
-avail_RAM: 6.6 GB
-swap: total = 7168.00M  used = 5724.69M  free = 1443.31M  (encrypted)
-disk: /dev/disk3s1s1   926Gi    12Gi   676Gi     2%    455k  4.3G    0%   /
+avail_RAM: 4.1 GB
+swap: total = 7168.00M  used = 5857.50M  free = 1310.50M  (encrypted)
+disk: /dev/disk3s1s1   926Gi    12Gi   675Gi     2%    455k  4.3G    0%   /
 power: AC
 
 ## Last 5 trips
-- 2026-12-16T18:24:50.914704+00:00	action=START	reason=start	pid=25843	label=p4_llama3b	estimate_s=9000.0	therm_min=1	avail_min_gb=3.0
-- 2026-12-16T18:25:01.008048+00:00	action=DONE	reason=exit	rc=1	elapsed_s=10.1
-- 2026-12-16T18:25:03.818208+00:00	action=START	reason=start	pid=25919	label=p4_llama3b	estimate_s=9000.0	therm_min=1	avail_min_gb=3.0
 - 2026-12-16T18:25:13.909028+00:00	action=DONE	reason=exit	rc=1	elapsed_s=10.1
 - 2026-12-16T18:26:11.339330+00:00	action=START	reason=start	pid=26185	label=p2_relin	estimate_s=5400.0	therm_min=1	avail_min_gb=3.0
+- 2026-12-16T18:34:54.506218+00:00	action=DONE	reason=exit	rc=1	elapsed_s=523.2
+- 2026-12-16T18:34:54.670514+00:00	action=START	reason=start	pid=27332	label=p2_relin	estimate_s=5400.0	therm_min=1	avail_min_gb=3.0
+- 2026-12-16T18:39:26.560614+00:00	action=START	reason=start	pid=27852	label=p2_relin	estimate_s=5400.0	therm_min=1	avail_min_gb=3.0
 
-deadline: 2026-12-17T10:26:11Z
+deadline: 2026-12-17T10:39:26Z
