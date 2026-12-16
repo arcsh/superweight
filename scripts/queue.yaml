@@ -1,9 +1,10 @@
 # Paper-extension compute queue (K=16 full tier)
-# est_minutes feed watchdog --estimate-s (= minutes*60); wall kill at 3×.
+# Jobs run in list order (not priority sort). priority is documentation only.
 
 jobs:
   - id: p1_sweep
     priority: 1
+    order: 10
     est_minutes: 150
     command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "sweep"]
     outputs: ["results/p1_sensitivity_p1_c4_8x512.jsonl"]
@@ -12,15 +13,18 @@ jobs:
 
   - id: p1_analyze
     priority: 1
+    order: 20
     est_minutes: 10
     depends_on: [p1_sweep]
     command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "analyze"]
     outputs: ["results/p1_fake_vs_genuine_corr.json"]
-    required_keys: ["per_bit"]
+    required_keys: ["per_bit", "tag"]
+    required_values: {tag: "p1_c4_8x512"}
     cooldown_s: 30
 
   - id: p1_pack
     priority: 1
+    order: 30
     est_minutes: 40
     depends_on: [p1_analyze]
     command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "pack"]
@@ -30,6 +34,7 @@ jobs:
 
   - id: p1_eval
     priority: 1
+    order: 40
     est_minutes: 90
     depends_on: [p1_pack]
     command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "eval", "--n-eval", "64"]
@@ -39,6 +44,7 @@ jobs:
 
   - id: p0b_dynamic
     priority: 2
+    order: 50
     est_minutes: 90
     command: [".venv/bin/python", "scripts/p0b_baselines.py", "--stage", "dynamic", "--target-bpw", "4.5"]
     outputs: ["results/p0b_dynamic_quant_4.5.json"]
@@ -46,6 +52,7 @@ jobs:
 
   - id: p0b_ptq
     priority: 2
+    order: 60
     est_minutes: 120
     depends_on: [p0b_dynamic]
     command: [".venv/bin/python", "scripts/p0b_baselines.py", "--stage", "ptq"]
@@ -54,6 +61,7 @@ jobs:
 
   - id: p0b_llamacpp
     priority: 2
+    order: 70
     est_minutes: 90
     command: [".venv/bin/python", "scripts/p0b_baselines.py", "--stage", "llamacpp"]
     outputs: ["results/p0b_llamacpp.json"]
@@ -61,6 +69,7 @@ jobs:
 
   - id: p0b_eval
     priority: 2
+    order: 80
     est_minutes: 90
     depends_on: [p0b_dynamic]
     command: [".venv/bin/python", "scripts/p0b_eval.py", "--n-eval", "64"]
@@ -70,6 +79,7 @@ jobs:
 
   - id: p4_scale
     priority: 3
+    order: 90
     est_minutes: 180
     depends_on: [p1_eval]
     command: [".venv/bin/python", "scripts/p4_scale.py"]
@@ -79,6 +89,7 @@ jobs:
 
   - id: p2_relin
     priority: 4
+    order: 100
     est_minutes: 90
     depends_on: [p1_pack]
     command: [".venv/bin/python", "scripts/p2_relin.py", "--budget", "4.0"]
@@ -88,6 +99,7 @@ jobs:
 
   - id: p5_downstream
     priority: 5
+    order: 110
     est_minutes: 60
     depends_on: [p0b_eval]
     command: [".venv/bin/python", "scripts/p5_downstream.py"]
@@ -97,6 +109,7 @@ jobs:
 
   - id: p6_superweight
     priority: 6
+    order: 120
     est_minutes: 30
     depends_on: [p1_analyze]
     command: [".venv/bin/python", "scripts/p6_superweight.py"]

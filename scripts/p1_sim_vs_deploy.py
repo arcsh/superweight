@@ -338,6 +338,7 @@ def stage_analyze(sens_path: Path, tag: str) -> Path:
         "git_commit": _git(),
         "hypothesis": "Genuine MLX KL ranks diverge from fake-RTN; flips concentrate by module type/depth; recon gap explains INT3 fake/genuine mismatch.",
         "success": "Spearman(fake,genuine) reported per bit; flip_rate > 0 at ≤4-bit; mse_fake_vs_mlx elevated at 3-bit.",
+        "smoke": "2x128" in tag or "smoke" in tag,
     }
     path = RESULTS_DIR / "p1_fake_vs_genuine_corr.json"
     save_json(path, out)

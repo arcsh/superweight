@@ -85,6 +85,9 @@ def outputs_valid(job: dict) -> bool:
             for k in req:
                 if k not in data:
                     return False
+            for k, v in (job.get("required_values") or {}).items():
+                if data.get(k) != v:
+                    return False
         elif p.suffix == ".jsonl":
             n = sum(1 for line in p.open() if line.strip())
             min_lines = int(job.get("min_jsonl_lines") or 1)
@@ -192,8 +195,12 @@ def main() -> int:
     started = datetime.fromisoformat(state["started_at"].replace("Z", "+00:00"))
     deadline = started.timestamp() + (args.k_hours - DEADLINE_MARGIN_H) * 3600.0
 
-    # sort by priority ascending
-    ordered = sorted(jobs, key=lambda j: (int(j.get("priority") or 99), j["id"]))
+    # preserve YAML list order; optional explicit `order` field
+    ordered = sorted(
+        enumerate(jobs),
+        key=lambda iv: (int(iv[1].get("order") or (iv[0] + 1) * 10), iv[0]),
+    )
+    ordered = [j for _, j in ordered]
     if args.only:
         ordered = [j for j in ordered if j["id"] == args.only]
 
