@@ -1,11 +1,11 @@
 {
-  "job": "p4_llama3b",
+  "job": "p2_relin",
   "rows_done": null,
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
   "state": "done",
-  "pid": 25919,
-  "guard_pid": 25915,
-  "updated_utc": "2026-12-16T18:25:13.909624+00:00",
+  "pid": 26185,
+  "guard_pid": 26181,
+  "updated_utc": "2026-12-16T18:34:54.509483+00:00",
   "thermal_level": 1
 }
