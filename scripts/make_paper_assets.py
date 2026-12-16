@@ -81,6 +81,32 @@ def main() -> int:
         n = sum(1 for ln in sens.open() if ln.strip())
         add("p1_sweep_rows", n, "results/p1_sensitivity_p1_c4_8x512.jsonl")
 
+    # Headline PPLs / gaps used in prose
+    if p1e:
+        for dom, models in (p1e.get("domains") or {}).items():
+            if not isinstance(models, dict):
+                continue
+            for mid in ("genuine_b4.5", "fake_b4.5", "uniform_int4", "genuine_b4.0"):
+                row = models.get(mid)
+                if isinstance(row, dict) and "ppl" in row:
+                    add(f"p1_{dom}_{mid}_ppl", row["ppl"], "results/p1_eval.json")
+    p2 = load("p2_relin.json")
+    if p2:
+        add("p2_additivity_gap", p2.get("additivity_gap"), "results/p2_relin.json")
+        add("p2_predicted_sum_kl", p2.get("predicted_sum_kl"), "results/p2_relin.json")
+        jt = p2.get("joint") or {}
+        if isinstance(jt, dict):
+            add("p2_joint_kl", jt.get("joint_kl"), "results/p2_relin.json")
+    p6 = load("p6_superweight.json")
+    if p6:
+        add("p6_sw_module", p6.get("sw_module"), "results/p6_superweight.json")
+    p4 = load("p4_qwen3-4b.json") or load("p4_scale.json")
+    if p4:
+        add("p4_tag", p4.get("tag") or "qwen3-4b", "results/p4_qwen3-4b.json" if (RES / "p4_qwen3-4b.json").exists() else "results/p4_scale.json")
+    p5 = load("p5_downstream.json")
+    if p5:
+        add("p5_has_results", bool(p5.get("results")), "results/p5_downstream.json")
+
     save_json(RES / "paper_numbers.json", numbers)
 
     # compile

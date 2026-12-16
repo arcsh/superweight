@@ -48,3 +48,8 @@ watchdog/_fake_*
 watchdog/heartbeat
 watchdog/job.lock
 watchdog/last_pgid
+watchdog/deadline_iso
+watchdog/launch_iso
+watchdog/supervisor.lock.d/
+temp.txt
+third_party/

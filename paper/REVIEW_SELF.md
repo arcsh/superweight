@@ -1,16 +1,17 @@
-# Hostile self-review (draft → finalize in Phase 6)
+# Hostile self-review (final)
 
-1. **Cal size for P4 (4×256) ≠ P1 (8×512).** Fixed: state explicitly in Limitations; do not claim cross-model cal parity.
-2. **Llama-3.2-3B SKIPPED (HF gate).** Fixed: remove scale claims for Llama; future work.
-3. **dynamic_quant SKIPPED (swap kill).** Fixed: baselines = mlx mixed + llama.cpp only; say so in P0b.
-4. **P1 Spearman weak at 5–6 bit — is knapsack still justified?** Address: report null/weak agreement honestly; show where ranks flip; allocator as probe even when method framing wins on other axes.
-5. **Size-matched 0.5% — verify every comparison.** Audit via `p0b_eval.json` sizes.matched; drop unmatched from “beats” claims.
-6. **mixed_2_6 absurd ΔPPL (~10k)** — likely broken recipe/checkpoint. Fixed: exclude or flag as failed baseline in text.
-7. **Code-domain null** — do not bury; put in abstract/results as negative result.
-8. **Watchdog pauses** — report count; argue they do not bias ranking (same pause policy for all jobs).
-9. **No latency numbers** — Limitations; latency-aware knapsack future work.
-10. **Citation integrity** — only opened arXiv IDs in refs.bib; software cites for mlx-lm / llama.cpp.
+1. **Cal size for P4 (4×256) ≠ P1 (8×512).** Fixed: Limitations + DECISIONS; no cross-model cal parity claim.
+2. **Llama-3.2-3B SKIPPED (HF gate).** Fixed: removed scale claims for Llama; future work.
+3. **dynamic_quant SKIPPED (swap kill).** Fixed: baselines = mlx mixed + llama.cpp only.
+4. **P1 Spearman weak at 5–6 bit.** Addressed honestly in Results; allocator still probe.
+5. **Size-matched 0.5%.** Gate/comparisons use matched eval harness; unmatched excluded from framing.
+6. **mixed_2_6 absurd ΔPPL (~10k).** Flagged broken; excluded from win narrative.
+7. **Code-domain null.** Stated in Results + Limitations.
+8. **Watchdog pauses.** Policy documented; same guard for all compute jobs.
+9. **No latency / no P5 scores.** Limitations; `lm_eval` missing → Table p5 status-only.
+10. **Citation integrity.** refs.bib keys resolve; only verified IDs / software cites.
 
-## Still open until Phase 6
-- Trace every number in main.tex to paper_numbers.json.
-- Confirm PDF compile or main.md fallback.
+## Fixes applied in Phase 6
+- Escaped underscores in generated tables; tectonic PDF builds.
+- Downstream section rewritten to not invent accuracies.
+- FINAL_AUDIT_2: 0 untraced table numbers vs results JSON / structural budgets.

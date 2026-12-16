@@ -1,17 +1,20 @@
 # RESUME — FINAL MISSION
 
-Updated: 2026-12-16T17:02:11Z
+Updated: 2026-12-16T19:35:00Z
 
 ## Current phase
-**Phase 5** — monitor + paper draft. Supervisor running p1_pack_eval.
+**Phase 6 complete** — RUN COMPLETE pending `check_done.py` exit 0 after commit/push.
 
 ## Deadline
 Launch: 2026-12-16T16:50:56Z
 Deadline: 2026-12-17T08:50:56Z
-Midpoint ~ 2026-12-17T00:50:56Z
+
+## What's running
+Nothing. Supervisor stopped.
 
 ## Exact next action
-Continue 5-min status cycles; expand paper; after pack_eval finishes watch p0b_*.
+If `check_done.py` fails: fix listed items, commit/push, re-run until exit 0.
+If OK: final message = RUN COMPLETE + PDF path + SUMMARY_FOR_HUMAN.
 
 ## Continuity
-Read RESUME.md; continue FINAL_PROMPT_finish_paper.md Phase 5.
+Read RESUME.md; if not RUN COMPLETE in STATUS.md, continue FINAL_PROMPT_finish_paper.md Phase 6.
