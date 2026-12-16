@@ -148,22 +148,36 @@ def main() -> int:
             lines.append(f"  WARN guard {p} in state T")
 
     live = _load_json(LIVE)
+    # Prefer live_status; if stale, fall back to newest queue_*.log mtime
+    log_age = None
+    try:
+        logs = sorted((ROOT / "logs").glob("queue_*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if logs:
+            log_age = time.time() - logs[0].stat().st_mtime
+    except Exception:
+        pass
     if live:
-        age = "?"
+        age_s = None
         lp = live.get("last_progress_utc") or live.get("updated_utc")
         if lp:
             try:
                 t = datetime.fromisoformat(str(lp).replace("Z", "+00:00")).timestamp()
-                age = f"{time.time() - t:.0f}s"
+                age_s = time.time() - t
             except Exception:
                 pass
+        # if live_status stale but log still writing, use log age
+        if age_s is not None and log_age is not None and age_s > 120 and log_age < age_s:
+            age_s = log_age
+            live = {**live, "state": live.get("state") or "running"}
+        age = f"{age_s:.0f}s" if age_s is not None else "?"
         lines.append(
             f"job: {live.get('job')} state={live.get('state')} "
             f"progress={live.get('rows_done')}/{live.get('rows_total')} "
             f"last_progress_age={age} pid={live.get('pid')}"
+            + (f" log_age={log_age:.0f}s" if log_age is not None else "")
         )
     else:
-        lines.append("job: (no live_status.json)")
+        lines.append(f"job: (no live_status.json) log_age={log_age}")
 
     # heartbeat age
     if HB.exists():
