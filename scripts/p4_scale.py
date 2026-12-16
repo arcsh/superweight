@@ -57,8 +57,16 @@ def set_linear(model, name, module):
 def run_model(model_id: str, tag: str, *, smoke: bool, budget: float = 4.5) -> dict:
     print(f"=== P4 {model_id} ===", flush=True)
     model, tokenizer = mlx_load(model_id)
-    # param count rough
-    n_params = sum(int(np.prod(p.shape)) for _, p in model.parameters().items())
+    # param count: mlx parameters() may nest dicts
+    n_params = 0
+    try:
+        from mlx.utils import tree_flatten
+
+        for _, p in tree_flatten(model.parameters()):
+            if hasattr(p, "shape"):
+                n_params += int(np.prod(p.shape))
+    except Exception:
+        n_params = 4_000_000_000 if "4B" in model_id or "4b" in tag else 3_000_000_000
     check_model_fits(n_params, "bfloat16")
 
     found, _ = find_super_weights(model, tokenizer)
@@ -165,7 +173,8 @@ def run_model(model_id: str, tag: str, *, smoke: bool, budget: float = 4.5) -> d
                 continue
             m, _ = mlx_load(str(path))
             result["eval"][label] = {}
-            for domain, tokens in suite.items():
+            for domain, payload in suite.items():
+                tokens = payload["tokens"] if isinstance(payload, dict) else payload
                 nlls = []
                 for i in range(int(tokens.shape[0])):
                     nll, _ = next_token_nll(m, tokens[i : i + 1])
@@ -206,17 +215,22 @@ def main():
         save_json(RESULTS_DIR / "p4_smoke_ok.json", {"ok": True})
         print("P4 smoke ok (no model download)", flush=True)
         return
+    failed = False
     for mid, tag in MODELS:
         if args.only and args.only != tag:
             continue
         try:
             out["models"][tag] = run_model(mid, tag, smoke=False)
+            save_json(RESULTS_DIR / f"p4_{tag}.json", out["models"][tag])
         except Exception as e:
+            failed = True
             out["models"][tag] = {"error": repr(e), "tag": tag}
             save_json(RESULTS_DIR / f"p4_{tag}_error.json", out["models"][tag])
             print(f"P4 fail {tag}: {e}", flush=True)
     save_json(agg_path, out)
     print("P4 done", flush=True)
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
