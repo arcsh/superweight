@@ -29,6 +29,19 @@
 - Phase6 eval: same 32×1024 WikiText-2 test seed (SEED+1) as phase3.
 - Baseline logits for KL spilled to `results/_baseline_logits_fp16/` (gitignored) to fit 24GB RAM.
 - Throughput: 1 warmup + 5 trials; 512 prompt tokens + 128 gen; EOS disabled for fixed length.
-- Optional second-model genuine run skipped (protect primary experiment).
-- Checkpoints under `checkpoints/` gitignored; rebuild via phase5.
+- Optional second-model genuine run skipped (protect primary experiment) — **superseded by Phase9**.
+- Checkpoints under `checkpoints/` gitignored; rebuild via phase5 / phase9.
 - Phase5: genuine MLX quant via quant_predicate; paths remapped; no SW protect in MLX affine kernels.
+
+## Autonomous extension (phases 8–12)
+
+- Phase8: N=64×1024 matched eval + 5000 bootstrap on per-seq NLL; skip full KL (logits too large).
+- Phase8 subset note: first-k of N=64 draw ≠ independent tokenize_chunks(N=k); report full-N as primary.
+- Phase9 secondary: `HuggingFaceTB/SmolLM2-360M` (Llama); genuine MLX full pipeline.
+- Phase9b: enlarge Smol eval to N=64 / N=128 to tighten CI (N=32 underpowered).
+- Phase10 bit-multiset reshuffle: honest size drift when modules unequal — not claimed size-matched.
+- Phase10b: byte-budget-matched random + weight-error proxy knapsack under same 4.5 ebpw budget.
+- Phase12: SW prompt LOO / subset stability only; no claim SW protect needed for knapsack gain.
+- Watchdog wrap all intensive jobs; do not kill on DANGER swap% alone if avail RAM healthy.
+- No concurrent multi-model loads; no checkpoint deletion; no custom Metal kernels.
+- Act-weighted proxy mostly null on Qwen sensitivity rows — skipped as allocation signal.

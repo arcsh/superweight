@@ -38,3 +38,7 @@ watchdog/runs/
 # Local quantized checkpoints + spilled baseline logits (huge)
 checkpoints/
 results/_baseline_logits_fp16/
+
+# Local experiment tee logs
+results/*_run.log
+results/phase8_stats_sanity.json

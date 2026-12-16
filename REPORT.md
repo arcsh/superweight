@@ -201,39 +201,113 @@ Figures: `08_genuine_quality_vs_size.png`, `09_genuine_throughput.png`, `10_genu
 
 ---
 
-## Limitations
+---
 
-1. Fake quantization (Part A) is dequant-before-matmul, not packed int kernels.
-2. Eval/cal subsets sized for 24GB laptop time boxes (see DECISIONS.md).
-3. Super-activation restore ablation skipped on MLX.
-4. Secondary modern model family not fully run (time box).
-5. Additivity of per-layer KL is approximate — see ratio table.
-6. Genuine MLX path has no SW protect; embeddings force-quantized outside knapsack.
-7. Absolute fake vs genuine ppl not interchangeable (different kernels).
-8. Optional second-model genuine run skipped to protect primary experiment time.
+# Part C — Autonomous extension (phases 8–12)
 
-## Surprises
+Source of truth: `results/phase8_stats.json`, `phase9_*.json`, `phase10*.json`, `phase12_sw_stability.json`.  
+Execution log: `AUTONOMOUS_RUN.md`. Correctness audit: `FINAL_AUDIT.md`.
 
-1. One SW zero doubles ppl (10.6→23.9) while magnitude-matched control barely moves (10.62).
-2. Weight-error proxy correlates strongly with KL (ρ≈0.84) — cheap map is useful.
-3. SW protection alone barely moves uniform 3/4-bit ppl on this model at gs=64; knapsack allocation matters more than single-outlier holdout for mixed precision.
-4. Knapsack predicted KL underestimates joint error at aggressive budgets.
-5. Genuine knapsack size landed within 0.3 MB of uniform INT4 — fair quality-at-equal-size comparison.
-6. Mixed-bit dispatch overhead is small (~1% decode), not a deal-breaker.
+## Statistical validation (Qwen3-1.7B, genuine)
 
-## Checklist
+Matched WikiText-2 test tokens, seed 43. Per-sequence mean NLL; 5000× bootstrap on ΔPPL = PPL(u4) − PPL(kn).
 
-- [x] Sanity gates passed and recorded
-- [x] Detector validated (first_n_match / published_in_found on OLMo-1B)
-- [x] Ablation includes magnitude-matched and random controls
-- [x] Protection vs no-protection at 3- and 4-bit
-- [x] Full sensitivity table + proxy correlations
-- [x] Knapsack vs baselines on held-out eval across budgets
-- [x] Additivity reported honestly
-- [x] Seven figures exist (fake-quant)
-- [x] Genuine INT4 + knapsack + INT3 checkpoints
-- [x] Reload + packed-uint verification
-- [x] Measured size, peak mem, prefill/decode, TTFT, ppl, KL
-- [x] Figures 08–10
-- [x] REPORT / BLOG / README / DECISIONS complete
-- [x] Final git commit
+| Eval | FP16 | U4 | KN | ΔPPL | 95% CI | P(Δ≤0) | Seq win frac |
+|---|---:|---:|---:|---:|---|---:|---:|
+| N=64×1024 | 9.978 | 12.443 | 12.082 | **0.361** | [0.268, 0.459] | **0.0** | 0.797 |
+| Phase6 N=32×1024 (prior) | 9.777 | 12.212 | 11.793 | 0.419 | — | — | — |
+
+Odd/even splits and smaller subsets all have CIs excluding 0. **The ~0.4 PPL gain is statistically robust on this model.**
+
+## Second architecture (SmolLM2-360M, Llama, genuine MLX)
+
+Full pipeline: sensitivity → knapsack@4.5 → packed checkpoints → matched eval.
+
+| Method | MB | PPL (N=32) |
+|---|---:|---:|
+| FP16 | — | 12.74 |
+| Uniform INT4 | 207.187 | 17.18 |
+| Knapsack @4.5 | 207.187 | 16.99 |
+| Uniform INT3 | (smaller) | 68.20 |
+
+Size match essentially exact (rel diff ~3×10⁻⁷).
+
+Larger eval (`phase9b_smol_stats.json`):
+
+| Eval | ΔPPL | 95% CI | P(Δ≤0) | Win frac |
+|---|---:|---|---:|---:|
+| N=32×1024 | 0.191 | [−0.008, 0.406] | 0.032 | 0.50 |
+| **N=64×1024** | **0.184** | **[0.062, 0.320]** | **0.0014** | 0.47 |
+| N=128×512 | 0.355 | [0.218, 0.493] | 0.0 | 0.63 |
+
+**Direction replicates.** Caveat: on Smol, mean PPL improves but only ~half of sequences improve at N=64.
+
+## Stronger genuine baselines (Qwen)
+
+### Bit-multiset reshuffle (phase10) — size not preserved
+
+Same *counts* of {3,4,8}-bit modules as knapsack, randomly / greedily reassigned. Unequal module sizes ⇒ checkpoint MB drifts (991–1093 MB vs knapsack 979).
+
+| Method | MB | PPL |
+|---|---:|---:|
+| Knapsack | 979.4 | **11.79** |
+| Uniform INT4 | 979.7 | 12.21 |
+| Best of 5 label-random | ≥991 | 12.41 |
+| Magnitude rank | 1093 | 12.65 |
+| Weight-error rank | 1093 | 12.71 |
+| KL@3 rank (no byte DP) | 1071 | 11.62† |
+| Heuristic down/first/last | 866 | 15.66 |
+
+†Better PPL but **+9% size** — not a matched-size win.
+
+### Byte-budget matched (phase10b) — fair
+
+`random_alloc` / proxy knapsack under the same ~4.5 ebpw byte budget; measured disk ~964–994 MB.
+
+| Method | MB | PPL |
+|---|---:|---:|
+| Knapsack (KL objective) | 979.4 | **11.79** |
+| Uniform INT4 | 979.7 | 12.21 |
+| Weight-error proxy knapsack | 979.2 | 12.18 |
+| Best of 5 budget-random | ~994 | **21.68** |
+| Mean budget-random | — | 30.93 |
+
+**Knapsack beats all budget-matched random seeds by a large margin.** KL as the knapsack cost beats weight-error proxy at matched size.
+
+## Super-weight detection stability (phase12)
+
+Primary SW `(2, 1793, 1821)` stable under leave-one-out prompts and random 2-prompt subsets (overlap 1.0). Genuine MLX path still has **no SW protect** — the knapsack gain does not require protecting that coordinate in the kernel.
+
+## Systems
+
+Phase6 throughput/memory stand. No custom Metal kernels. Watchdog used; swap % often high historically, available RAM ~12 GB, no thermal critical stops.
+
+## Updated limitations
+
+1. Fake quantization (Part A) ≠ packed kernels.
+2. Bootstrap assumes sequence-level exchangeability.
+3. Super-activation restore still skipped on MLX.
+4. Additivity of per-layer KL remains approximate.
+5. Genuine path: no SW protect; embeddings outside knapsack.
+6. Smol win is smaller and sequence-level less consistent than Qwen.
+7. Group-size / genuine-damage objective not re-optimized.
+8. Models ≥7B not attempted on 24 GB.
+
+## Updated surprises
+
+1–6 as in Part B, plus:
+7. Budget-matched random collapses (PPL 22–40) — sensitivity guidance is not optional.
+8. Weight-error proxy knapsack ≈ uniform INT4; KL objective is what buys the 0.4 PPL.
+9. Second architecture confirms sign; effect size roughly half of Qwen’s.
+
+## Checklist (extension)
+
+- [x] Bootstrap CIs on Qwen N=64
+- [x] Second-model genuine MLX pipeline (SmolLM2-360M)
+- [x] Size-matched cross-model eval + larger-N stats
+- [x] Budget-matched random + proxy knapsack
+- [x] SW detection stability
+- [x] Figures 11–19 / 13b
+- [x] FINAL_AUDIT / AUTONOMOUS_RUN
+- [x] REPORT / BLOG / README / DECISIONS updated
+- [x] Git commit + push
