@@ -110,3 +110,11 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T16:32:18Z
 - **p1_sweep**: rc=0 ok=True elapsed_min=16.8 attempt=1
+
+### queue 2026-12-16T16:34:18Z
+- queue pass complete
+
+### Phase 3 soak PASS (2026-12-16T16:40:05Z)
+- Detach fix required (start_new_session). Attempt1 died with agent shell.
+- Attempt2: 20 min stable. Rows 765→    1960. ~1.2 rows/s.
+- Thermal serious pauses occurred and resumed correctly; no exit 3; heartbeat fresh; RAM>5GB.

@@ -117,14 +117,15 @@ case "$cmd" in
       exit 0
     fi
     mkdir -p "$ROOT/logs"
-    # detach: nohup whole supervisor loop
-    nohup bash "$ROOT/scripts/supervisor.sh" _run >>"$LOG" 2>&1 &
-    spid=$!
+    # New session via Python start_new_session — survives agent shell exit.
+    spid="$("$PY" "$ROOT/scripts/_supervisor_detach.py")"
     echo "supervisor started pid=$spid log=$LOG"
-    # brief wait for lock
-    sleep 1
+    sleep 2
     if [[ -f "$PID_FILE" ]]; then
       echo "lock_pid=$(cat "$PID_FILE")"
+    else
+      echo "WARN: lock not yet written (spid=$spid)"
+      ps -p "$spid" -o pid,pgid,sess,command || true
     fi
     ;;
   _run)
