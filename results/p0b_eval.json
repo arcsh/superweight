@@ -1,0 +1,350 @@
+{
+  "git_commit": "06e049666ad56fdca004ca5f5f755c6b0e2c9760",
+  "target_bytes": 979422952,
+  "sizes": {
+    "uniform_int4": {
+      "bytes": 979676996,
+      "rel_diff": 0.00025938130149108453,
+      "matched": true
+    },
+    "knapsack_c4_4.5": {
+      "bytes": 979422952,
+      "rel_diff": 0.0,
+      "matched": true
+    },
+    "mixed_2_6": {
+      "bytes": 652260515,
+      "rel_diff": 0.3340359099528229,
+      "matched": false
+    },
+    "mixed_3_4": {
+      "bytes": 790246593,
+      "rel_diff": 0.19315083296108013,
+      "matched": false
+    },
+    "mixed_3_6": {
+      "bytes": 841626831,
+      "rel_diff": 0.140691129117015,
+      "matched": false
+    },
+    "mixed_4_6": {
+      "bytes": 1030993127,
+      "rel_diff": 0.05265363129860571,
+      "matched": false
+    },
+    "dynamic_quant-4.5": {
+      "bytes": 0,
+      "rel_diff": 1.0,
+      "matched": false
+    }
+  },
+  "domains": {
+    "wikitext2_test": {
+      "uniform_int4": {
+        "ppl": 12.442501646291271
+      },
+      "knapsack_c4_4.5": {
+        "ppl": 11.9060988978236
+      },
+      "mixed_2_6": {
+        "ppl": 10930.544601685313
+      },
+      "mixed_3_4": {
+        "ppl": 23.672324912907104
+      },
+      "mixed_3_6": {
+        "ppl": 21.786681181849982
+      },
+      "mixed_4_6": {
+        "ppl": 11.419275197282095
+      }
+    },
+    "c4_heldout": {
+      "uniform_int4": {
+        "ppl": 18.119209181366735
+      },
+      "knapsack_c4_4.5": {
+        "ppl": 17.268377749087485
+      },
+      "mixed_2_6": {
+        "ppl": 13204.08129763368
+      },
+      "mixed_3_4": {
+        "ppl": 32.67774731274973
+      },
+      "mixed_3_6": {
+        "ppl": 30.45157434091556
+      },
+      "mixed_4_6": {
+        "ppl": 16.84777751703098
+      }
+    },
+    "code_humaneval_mbpp": {
+      "uniform_int4": {
+        "ppl": 3.065587581335028
+      },
+      "knapsack_c4_4.5": {
+        "ppl": 3.0538223728360205
+      },
+      "mixed_2_6": {
+        "ppl": 894.172256713035
+      },
+      "mixed_3_4": {
+        "ppl": 4.759100090489404
+      },
+      "mixed_3_6": {
+        "ppl": 4.718607202686629
+      },
+      "mixed_4_6": {
+        "ppl": 2.936653030382165
+      }
+    }
+  },
+  "gate": {
+    "ours_wins_matched": true,
+    "wins": [
+      {
+        "domain": "wikitext2_test",
+        "vs": "uniform_int4",
+        "delta": 0.5364027484676708
+      },
+      {
+        "domain": "c4_heldout",
+        "vs": "uniform_int4",
+        "delta": 0.8508314322792501
+      }
+    ],
+    "framing": "method+analysis (kernel-faithful allocation)"
+  },
+  "hypothesis": "Ours beats mlx mixed/dynamic/GPTQ/AWQ and llama.cpp K-quants at matched size on WikiText/C4.",
+  "success": "\u0394PPL vs best matched baseline >0 with CI excluding 0 on WikiText or C4.",
+  "comparisons_baseline_minus_ours": {
+    "wikitext2_test": {
+      "uniform_int4": {
+        "ppl_a": 12.442501646291271,
+        "ppl_b": 11.9060988978236,
+        "delta_ppl": 0.5364027484676708,
+        "ci95": [
+          0.44165702842444093,
+          0.6449787028997349
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 0.953125
+      },
+      "mixed_2_6": {
+        "ppl_a": 10930.544601685313,
+        "ppl_b": 11.9060988978236,
+        "delta_ppl": 10918.63850278749,
+        "ci95": [
+          9481.337855492573,
+          12488.74879912385
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_3_4": {
+        "ppl_a": 23.672324912907104,
+        "ppl_b": 11.9060988978236,
+        "delta_ppl": 11.766226015083504,
+        "ci95": [
+          10.58191047604118,
+          13.09602727457956
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_3_6": {
+        "ppl_a": 21.786681181849982,
+        "ppl_b": 11.9060988978236,
+        "delta_ppl": 9.880582284026382,
+        "ci95": [
+          8.968782939110945,
+          10.918268981294961
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_4_6": {
+        "ppl_a": 11.419275197282095,
+        "ppl_b": 11.9060988978236,
+        "delta_ppl": -0.48682370054150503,
+        "ci95": [
+          -0.5669405908359707,
+          -0.41718486630199103
+        ],
+        "p_le_0_report": 1.0,
+        "win_frac": 0.0
+      }
+    },
+    "c4_heldout": {
+      "uniform_int4": {
+        "ppl_a": 18.119209181366735,
+        "ppl_b": 17.268377749087485,
+        "delta_ppl": 0.8508314322792501,
+        "ci95": [
+          0.7046706250105176,
+          1.011450367046937
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 0.96875
+      },
+      "mixed_2_6": {
+        "ppl_a": 13204.08129763368,
+        "ppl_b": 17.268377749087485,
+        "delta_ppl": 13186.812919884593,
+        "ci95": [
+          11399.549587570618,
+          15090.150041990006
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_3_4": {
+        "ppl_a": 32.67774731274973,
+        "ppl_b": 17.268377749087485,
+        "delta_ppl": 15.409369563662246,
+        "ci95": [
+          13.189900717246068,
+          17.816191475036337
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_3_6": {
+        "ppl_a": 30.45157434091556,
+        "ppl_b": 17.268377749087485,
+        "delta_ppl": 13.183196591828075,
+        "ci95": [
+          11.341418241710807,
+          15.18953695863063
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_4_6": {
+        "ppl_a": 16.84777751703098,
+        "ppl_b": 17.268377749087485,
+        "delta_ppl": -0.4206002320565041,
+        "ci95": [
+          -0.5251681085955109,
+          -0.3280823202825381
+        ],
+        "p_le_0_report": 1.0,
+        "win_frac": 0.015625
+      }
+    },
+    "code_humaneval_mbpp": {
+      "uniform_int4": {
+        "ppl_a": 3.065587581335028,
+        "ppl_b": 3.0538223728360205,
+        "delta_ppl": 0.011765208499007418,
+        "ci95": [
+          -0.003095434082604853,
+          0.027393723136962856
+        ],
+        "p_le_0_report": 0.07,
+        "win_frac": 0.546875
+      },
+      "mixed_2_6": {
+        "ppl_a": 894.172256713035,
+        "ppl_b": 3.0538223728360205,
+        "delta_ppl": 891.118434340199,
+        "ci95": [
+          820.2612931966665,
+          967.9569786732663
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_3_4": {
+        "ppl_a": 4.759100090489404,
+        "ppl_b": 3.0538223728360205,
+        "delta_ppl": 1.705277717653383,
+        "ci95": [
+          1.6223302679161082,
+          1.7890226959741813
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_3_6": {
+        "ppl_a": 4.718607202686629,
+        "ppl_b": 3.0538223728360205,
+        "delta_ppl": 1.6647848298506083,
+        "ci95": [
+          1.5855615545556787,
+          1.7448297899479523
+        ],
+        "p_le_0_report": "< 0.0002",
+        "win_frac": 1.0
+      },
+      "mixed_4_6": {
+        "ppl_a": 2.936653030382165,
+        "ppl_b": 3.0538223728360205,
+        "delta_ppl": -0.11716934245385557,
+        "ci95": [
+          -0.13249389951292595,
+          -0.10165167335383928
+        ],
+        "p_le_0_report": 1.0,
+        "win_frac": 0.015625
+      }
+    }
+  },
+  "llamacpp": {
+    "git_commit": "8143d458b284a61ead643dc2e8ba7b38f008e43d",
+    "versions": {
+      "mlx": "0.32.5",
+      "mlx-lm": "0.32.2",
+      "mlx-metal": "0.32.5"
+    },
+    "quants": {
+      "Q4_K_M": {
+        "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_M.gguf",
+        "bytes": 1107408640,
+        "exists": true,
+        "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_M.log",
+        "ppl_line": "0.16.534.942 I Final estimate: PPL = 9.8095 +/- 0.14157"
+      },
+      "Q4_K_M_imatrix": {
+        "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_M_imatrix.gguf",
+        "bytes": 1107408864,
+        "exists": true,
+        "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_M_imatrix.log",
+        "ppl_line": "0.16.486.735 I Final estimate: PPL = 9.6192 +/- 0.13867"
+      },
+      "Q4_K_S": {
+        "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S.gguf",
+        "bytes": 1060189952,
+        "exists": true,
+        "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_S.log",
+        "ppl_line": "0.16.401.362 I Final estimate: PPL = 10.3382 +/- 0.15234"
+      },
+      "Q4_K_S_imatrix": {
+        "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S_imatrix.gguf",
+        "bytes": 1060190176,
+        "exists": true,
+        "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_S_imatrix.log",
+        "ppl_line": "0.16.284.943 I Final estimate: PPL = 9.6680 +/- 0.13937"
+      },
+      "Q3_K_M": {
+        "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q3_K_M.gguf",
+        "bytes": 939538176,
+        "exists": true,
+        "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q3_K_M.log",
+        "ppl_line": "0.16.292.195 I Final estimate: PPL = 11.9942 +/- 0.18126"
+      },
+      "Q3_K_M_imatrix": {
+        "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q3_K_M_imatrix.gguf",
+        "bytes": 939538400,
+        "exists": true,
+        "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q3_K_M_imatrix.log",
+        "ppl_line": "0.16.131.604 I Final estimate: PPL = 10.1708 +/- 0.14675"
+      }
+    },
+    "convert_py": "/Users/arcsh/super-weight/third_party/llama.cpp/convert_hf_to_gguf.py",
+    "convert_rc": 0,
+    "f16_bytes": 3447348992,
+    "f16_ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_f16.log"
+  }
+}

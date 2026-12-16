@@ -1,0 +1,171 @@
+{
+  "gate": {
+    "ours_wins_matched": true,
+    "wins": [
+      {
+        "domain": "wikitext2_test",
+        "vs": "uniform_int4",
+        "delta": 0.5364027484676708
+      },
+      {
+        "domain": "c4_heldout",
+        "vs": "uniform_int4",
+        "delta": 0.8508314322792501
+      }
+    ],
+    "framing": "method+analysis (kernel-faithful allocation)"
+  },
+  "ours_beats": {
+    "wikitext2_test:uniform_int4": {
+      "baseline": "uniform_int4",
+      "domain": "wikitext2_test",
+      "bool": true,
+      "delta": 0.5364027484676708,
+      "ci": [
+        0.44165702842444093,
+        0.6449787028997349
+      ]
+    },
+    "wikitext2_test:mixed_2_6": {
+      "baseline": "mixed_2_6",
+      "domain": "wikitext2_test",
+      "bool": true,
+      "delta": 10918.63850278749,
+      "ci": [
+        9481.337855492573,
+        12488.74879912385
+      ]
+    },
+    "wikitext2_test:mixed_3_4": {
+      "baseline": "mixed_3_4",
+      "domain": "wikitext2_test",
+      "bool": true,
+      "delta": 11.766226015083504,
+      "ci": [
+        10.58191047604118,
+        13.09602727457956
+      ]
+    },
+    "wikitext2_test:mixed_3_6": {
+      "baseline": "mixed_3_6",
+      "domain": "wikitext2_test",
+      "bool": true,
+      "delta": 9.880582284026382,
+      "ci": [
+        8.968782939110945,
+        10.918268981294961
+      ]
+    },
+    "wikitext2_test:mixed_4_6": {
+      "baseline": "mixed_4_6",
+      "domain": "wikitext2_test",
+      "bool": false,
+      "delta": -0.48682370054150503,
+      "ci": [
+        -0.5669405908359707,
+        -0.41718486630199103
+      ]
+    },
+    "c4_heldout:uniform_int4": {
+      "baseline": "uniform_int4",
+      "domain": "c4_heldout",
+      "bool": true,
+      "delta": 0.8508314322792501,
+      "ci": [
+        0.7046706250105176,
+        1.011450367046937
+      ]
+    },
+    "c4_heldout:mixed_2_6": {
+      "baseline": "mixed_2_6",
+      "domain": "c4_heldout",
+      "bool": true,
+      "delta": 13186.812919884593,
+      "ci": [
+        11399.549587570618,
+        15090.150041990006
+      ]
+    },
+    "c4_heldout:mixed_3_4": {
+      "baseline": "mixed_3_4",
+      "domain": "c4_heldout",
+      "bool": true,
+      "delta": 15.409369563662246,
+      "ci": [
+        13.189900717246068,
+        17.816191475036337
+      ]
+    },
+    "c4_heldout:mixed_3_6": {
+      "baseline": "mixed_3_6",
+      "domain": "c4_heldout",
+      "bool": true,
+      "delta": 13.183196591828075,
+      "ci": [
+        11.341418241710807,
+        15.18953695863063
+      ]
+    },
+    "c4_heldout:mixed_4_6": {
+      "baseline": "mixed_4_6",
+      "domain": "c4_heldout",
+      "bool": false,
+      "delta": -0.4206002320565041,
+      "ci": [
+        -0.5251681085955109,
+        -0.3280823202825381
+      ]
+    },
+    "code_humaneval_mbpp:uniform_int4": {
+      "baseline": "uniform_int4",
+      "domain": "code_humaneval_mbpp",
+      "bool": false,
+      "delta": 0.011765208499007418,
+      "ci": [
+        -0.003095434082604853,
+        0.027393723136962856
+      ]
+    },
+    "code_humaneval_mbpp:mixed_2_6": {
+      "baseline": "mixed_2_6",
+      "domain": "code_humaneval_mbpp",
+      "bool": true,
+      "delta": 891.118434340199,
+      "ci": [
+        820.2612931966665,
+        967.9569786732663
+      ]
+    },
+    "code_humaneval_mbpp:mixed_3_4": {
+      "baseline": "mixed_3_4",
+      "domain": "code_humaneval_mbpp",
+      "bool": true,
+      "delta": 1.705277717653383,
+      "ci": [
+        1.6223302679161082,
+        1.7890226959741813
+      ]
+    },
+    "code_humaneval_mbpp:mixed_3_6": {
+      "baseline": "mixed_3_6",
+      "domain": "code_humaneval_mbpp",
+      "bool": true,
+      "delta": 1.6647848298506083,
+      "ci": [
+        1.5855615545556787,
+        1.7448297899479523
+      ]
+    },
+    "code_humaneval_mbpp:mixed_4_6": {
+      "baseline": "mixed_4_6",
+      "domain": "code_humaneval_mbpp",
+      "bool": false,
+      "delta": -0.11716934245385557,
+      "ci": [
+        -0.13249389951292595,
+        -0.10165167335383928
+      ]
+    }
+  },
+  "git_commit": "06e049666ad56fdca004ca5f5f755c6b0e2c9760"
+}
