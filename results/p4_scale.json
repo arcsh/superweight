@@ -1,5 +1,5 @@
 {
-  "git_commit": "401f7a68b9255ae6ab88e05818b27b38f35eda71",
+  "git_commit": "7f1ac7d276fb4682de32582763a16a0c0de3a6aa",
   "models": {
     "qwen3-4b": {
       "error": "AttributeError(\"'dict' object has no attribute 'shape'\")",
