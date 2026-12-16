@@ -124,3 +124,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T17:08:04Z
 - **p0b_dynamic**: rc=127 ok=False elapsed_min=1.5 attempt=1
+
+### queue 2026-12-16T17:10:18Z
+- **p0b_dynamic**: rc=127 ok=False elapsed_min=2.2 attempt=2
