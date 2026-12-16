@@ -3,9 +3,9 @@
   "rows_done": null,
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
-  "state": "done",
-  "pid": 20553,
-  "guard_pid": 20549,
-  "updated_utc": "2026-12-16T17:50:42.546358+00:00",
-  "thermal_level": 1
+  "state": "paused_thermal",
+  "pid": 22639,
+  "guard_pid": 22635,
+  "updated_utc": "2026-12-16T18:00:21.876410+00:00",
+  "thermal_level": 2
 }
