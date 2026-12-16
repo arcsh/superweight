@@ -45,3 +45,12 @@
 - Watchdog wrap all intensive jobs; do not kill on DANGER swap% alone if avail RAM healthy.
 - No concurrent multi-model loads; no checkpoint deletion; no custom Metal kernels.
 - Act-weighted proxy mostly null on Qwen sensitivity rows — skipped as allocation signal.
+
+## Paper extension (AUTONOMOUS_RUN_2)
+
+- Branch `paper-extension`. Guard: `watchdog/guard.py` via `./watchdog/run.sh` (SIGTERM on low avail RAM / swap growth / disk / wall 3×; thermal SIGSTOP×10min, kill at 3).
+- P0a cal: `allenai/c4` en validation docs, disjoint held-out for C4 eval; never WikiText train for selection. Code eval: `bigcode/the-stack-smol`.
+- Novelty via arXiv + opened pages (parallel-cli billing empty).
+- brew `llama.cpp` 1.1.1 installed for P0b Metal baselines.
+- mlx-lm 0.32.2: use `mlx_lm.dynamic_quant` / `gptq` / `awq` / `dwq` / `--quant-predicate` mixed recipes.
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
