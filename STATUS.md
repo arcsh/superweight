@@ -1,10 +1,10 @@
-# STATUS  (2026-12-16T17:20:04Z)
+# STATUS  (2026-12-16T17:25:11Z)
 
 supervisor: pid=12451 state=Ss
 run_queue: [(12467, 'S'), (12468, 'S')]
-guard: [(15798, 'S')]
-job: p0b_eval state=running progress=None/None last_progress_age=7s pid=15802 log_age=7s
-heartbeat_age: 3.1s
+guard: [(16765, 'S')]
+job: p0b_eval state=paused_thermal progress=None/None last_progress_age=45s pid=16769 log_age=45s
+heartbeat_age: 2.0s
 
 ## Queue
 started_at=2026-12-16T16:50:56.413179+00:00 k_hours=16.0
@@ -22,17 +22,17 @@ started_at=2026-12-16T16:50:56.413179+00:00 k_hours=16.0
 - paper_assets: pending 
 
 ## Host
-thermal: nominal
-avail_RAM: 10.6 GB
-swap: total = 5120.00M  used = 4094.06M  free = 1025.94M  (encrypted)
+thermal: serious
+avail_RAM: 10.0 GB
+swap: total = 5120.00M  used = 3926.06M  free = 1193.94M  (encrypted)
 disk: /dev/disk3s1s1   926Gi    12Gi   691Gi     2%    455k  4.3G    0%   /
 power: AC
 
 ## Last 5 trips
-- 2026-12-16T17:10:16.950640+00:00	action=SIGKILL	reason=swap_growth>2GB/5min	pgid=14443
-- 2026-12-16T17:10:18.422456+00:00	action=PG_EMPTY	reason=swap_growth>2GB/5min	pgid=14443
-- 2026-12-16T17:10:21.282230+00:00	action=START	reason=start	pid=14711	label=p0b_llamacpp	estimate_s=3600.0	therm_min=1	avail_min_gb=3.0
-- 2026-12-16T17:17:35.749045+00:00	action=DONE	reason=exit	rc=0	elapsed_s=434.5
-- 2026-12-16T17:18:36.001487+00:00	action=START	reason=start	pid=15802	label=p0b_eval	estimate_s=5400.0	therm_min=1	avail_min_gb=3.0
+- 2026-12-16T17:20:37.001442+00:00	action=SIGSTOP	reason=thermal_serious	level=2	cool_s=300.0	pauses_1h=1
+- 2026-12-16T17:21:47.736259+00:00	action=SIGCONT	reason=thermal_serious_resume	level=1	cool_s=70.7
+- 2026-12-16T17:23:18.289580+00:00	action=DONE	reason=exit	rc=1	elapsed_s=282.3
+- 2026-12-16T17:23:18.407746+00:00	action=START	reason=start	pid=16769	label=p0b_eval	estimate_s=5400.0	therm_min=1	avail_min_gb=3.0
+- 2026-12-16T17:24:28.706562+00:00	action=SIGSTOP	reason=thermal_serious	level=2	cool_s=300.0	pauses_1h=1
 
 deadline: 2026-12-17T08:50:56Z
