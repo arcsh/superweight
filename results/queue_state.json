@@ -38,10 +38,10 @@
     "p4_llama3b": {
       "status": "failed",
       "rc": 1,
-      "elapsed_s": 10.194353103637695,
-      "finished": "2026-12-16T18:25:01.028543+00:00",
-      "summary": "rc=1 ok=False elapsed_min=0.2 attempt=1",
-      "attempts": 1
+      "elapsed_s": 10.177449941635132,
+      "finished": "2026-12-16T18:25:13.929132+00:00",
+      "summary": "rc=1 ok=False elapsed_min=0.2 attempt=2",
+      "attempts": 2
     },
     "p5_downstream": {
       "status": "pending",
