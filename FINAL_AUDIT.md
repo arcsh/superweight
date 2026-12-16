@@ -72,5 +72,5 @@ python scripts/check_genuine.py
 6. **Important negatives?** SW protect unused in genuine path; SW not required for knapsack gain; additivity fails; Smol per-seq win rate ~50%; INT3 genuine much worse than fake; simple KL-rank without byte DP can look better only by spending more size.
 7. **Unproven?** Larger models; other quants (GPTQ/AWQ); SW protect inside Metal kernels; whether measured genuine damage as knapsack objective beats fake KL; calibration-set dependence beyond light SW prompt LOO.
 8. **Credible contribution?** Yes: genuine MLX mixed-precision + size-matched evidence + bootstrap + second architecture + budget-matched random/proxy controls.
-9. **Final commit hash?** See git after push (recorded in AUTONOMOUS_RUN.md).
+9. **Final commit hash?** `2178a9d17d7be25d01d70d528fa8d00bfe6817ac` on `origin/main` (plus any docs tip-fix).
 10. **Worthwhile work left?** Genuine-damage objective; GPTQ/AWQ comparison; ≥7B if memory allows; formal test beyond bootstrap; group-size sweep on genuine path.
