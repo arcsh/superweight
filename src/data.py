@@ -1,10 +1,10 @@
-"""WikiText-2 calibration and evaluation tensors."""
+"""Calibration and evaluation text corpora (WikiText-2, C4, code)."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import mlx.core as mx
 import numpy as np
@@ -86,3 +86,173 @@ def batch_iter(tokens: mx.array, batch_size: int = 1):
     n = int(tokens.shape[0])
     for i in range(0, n, batch_size):
         yield tokens[i : i + batch_size]
+
+
+def _join_docs(docs: List[str], sep: str = "\n\n") -> str:
+    return sep.join(d for d in docs if d and d.strip())
+
+
+def load_c4_en_validation_docs(
+    *,
+    max_docs: int = 4000,
+    seed: int = SEED,
+) -> List[str]:
+    """Load C4 English validation docs (cached). Deterministic shuffle.
+
+    Uses ``allenai/c4`` config ``en`` validation split. Downloads can be large;
+    we cache a truncated doc list under ``data/``.
+    """
+    cache = DATA_DIR / f"c4_en_validation_docs_{max_docs}_s{seed}.json"
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if cache.exists():
+        return json.loads(cache.read_text(encoding="utf-8"))
+
+    from datasets import load_dataset
+
+    # streaming avoids downloading the entire shard into memory at once
+    ds = load_dataset("allenai/c4", "en", split="validation", streaming=True)
+    docs: List[str] = []
+    for row in ds:
+        t = (row.get("text") or "").strip()
+        if len(t) < 200:
+            continue
+        docs.append(t)
+        if len(docs) >= max_docs:
+            break
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(docs))
+    docs = [docs[i] for i in order]
+    cache.write_text(json.dumps(docs), encoding="utf-8")
+    meta = {
+        "dataset": "allenai/c4",
+        "config": "en",
+        "split": "validation",
+        "n_docs": len(docs),
+        "seed": seed,
+        "note": "shuffled after streaming first max_docs long-enough docs",
+    }
+    (DATA_DIR / "c4_en_validation_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return docs
+
+
+def c4_cal_eval_texts(
+    *,
+    n_cal_docs: int = 64,
+    n_eval_docs: int = 64,
+    seed: int = SEED,
+) -> Tuple[str, str, dict]:
+    """Disjoint C4 calibration vs held-out eval texts from validation docs.
+
+    Cal uses docs[0:n_cal]; eval uses docs[n_cal:n_cal+n_eval] — no overlap.
+    """
+    need = n_cal_docs + n_eval_docs
+    docs = load_c4_en_validation_docs(max_docs=max(need + 200, 1000), seed=seed)
+    if len(docs) < need:
+        raise RuntimeError(f"need {need} C4 docs, got {len(docs)}")
+    cal_docs = docs[:n_cal_docs]
+    eval_docs = docs[n_cal_docs : n_cal_docs + n_eval_docs]
+    meta = {
+        "dataset": "allenai/c4",
+        "config": "en",
+        "split": "validation",
+        "n_cal_docs": n_cal_docs,
+        "n_eval_docs": n_eval_docs,
+        "seed": seed,
+        "cal_doc_indices": list(range(0, n_cal_docs)),
+        "eval_doc_indices": list(range(n_cal_docs, n_cal_docs + n_eval_docs)),
+        "disjoint": True,
+    }
+    return _join_docs(cal_docs), _join_docs(eval_docs), meta
+
+
+def load_code_eval_text(
+    *,
+    max_files: int = 200,
+    seed: int = SEED,
+    languages: Optional[List[str]] = None,
+) -> Tuple[str, dict]:
+    """Small code eval slice from ``bigcode/the-stack-smol`` (cached)."""
+    languages = languages or ["python", "javascript", "java"]
+    cache = DATA_DIR / f"stack_smol_code_{'-'.join(languages)}_{max_files}_s{seed}.txt"
+    meta_path = DATA_DIR / f"stack_smol_code_{'-'.join(languages)}_{max_files}_s{seed}_meta.json"
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if cache.exists() and meta_path.exists():
+        return cache.read_text(encoding="utf-8"), json.loads(meta_path.read_text(encoding="utf-8"))
+
+    from datasets import load_dataset
+
+    texts: List[str] = []
+    for lang in languages:
+        try:
+            ds = load_dataset(
+                "bigcode/the-stack-smol",
+                data_dir=f"data/{lang}",
+                split="train",
+                streaming=True,
+            )
+        except Exception:
+            # fallback: default config without data_dir
+            ds = load_dataset("bigcode/the-stack-smol", split="train", streaming=True)
+        n_lang = 0
+        for row in ds:
+            content = (row.get("content") or row.get("text") or "").strip()
+            if len(content) < 100:
+                continue
+            texts.append(content)
+            n_lang += 1
+            if n_lang >= max_files // max(len(languages), 1):
+                break
+        if len(texts) >= max_files:
+            break
+
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(texts))
+    texts = [texts[i] for i in order[:max_files]]
+    joined = _join_docs(texts)
+    meta = {
+        "dataset": "bigcode/the-stack-smol",
+        "languages": languages,
+        "n_files": len(texts),
+        "seed": seed,
+        "n_chars": len(joined),
+    }
+    cache.write_text(joined, encoding="utf-8")
+    meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return joined, meta
+
+
+def get_c4_cal_chunks(
+    tokenizer,
+    *,
+    n_seq: int = CAL_N_SEQ,
+    seq_len: int = CAL_SEQ_LEN,
+    seed: int = SEED,
+) -> Tuple[mx.array, dict]:
+    cal_text, _, meta = c4_cal_eval_texts(seed=seed)
+    meta = {**meta, "role": "calibration", "n_seq": n_seq, "seq_len": seq_len, "chunk_seed": seed}
+    chunks = tokenize_chunks(tokenizer, cal_text, n_seq, seq_len, seed=seed)
+    (DATA_DIR / "c4_cal_chunk_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return chunks, meta
+
+
+def get_eval_suite(tokenizer, *, n_seq: int = 64, seq_len: int = 1024) -> dict:
+    """WikiText-2 test + C4 held-out + code; all tokenized with distinct seeds."""
+    wt = _load_wikitext_split("test")
+    _, c4_eval_text, c4_meta = c4_cal_eval_texts(seed=SEED)
+    code_text, code_meta = load_code_eval_text(seed=SEED + 7)
+    suite = {
+        "wikitext2_test": {
+            "tokens": tokenize_chunks(tokenizer, wt, n_seq, seq_len, seed=SEED + 1),
+            "meta": {"dataset": "Salesforce/wikitext", "split": "test", "seed": SEED + 1},
+        },
+        "c4_heldout": {
+            "tokens": tokenize_chunks(tokenizer, c4_eval_text, n_seq, seq_len, seed=SEED + 2),
+            "meta": {**c4_meta, "role": "eval", "chunk_seed": SEED + 2},
+        },
+        "code_stack_smol": {
+            "tokens": tokenize_chunks(tokenizer, code_text, n_seq, seq_len, seed=SEED + 3),
+            "meta": {**code_meta, "role": "eval", "chunk_seed": SEED + 3},
+        },
+    }
+    return suite
+

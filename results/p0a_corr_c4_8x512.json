@@ -1,0 +1,19 @@
+{
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "cal_tag": "c4_8x512",
+  "n": 784,
+  "spearman_weight_error": 0.8656668821683863,
+  "sw": [
+    [
+      2,
+      1793,
+      1821
+    ]
+  ],
+  "git_commit": "247a44de3a2cbb02e4cdc3a3ba12ce421065e177",
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-metal": "0.32.5"
+  }
+}

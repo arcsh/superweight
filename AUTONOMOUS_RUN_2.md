@@ -1,0 +1,76 @@
+# AUTONOMOUS RUN 2 — Paper extension (unattended)
+
+**Start:** 2026-12-16  
+**Branch:** `paper-extension`  
+**Base:** `247a44d` (main tip)  
+**Host:** Apple M5 Pro, 24 GB unified, macOS  
+**Guard:** `./watchdog/run.sh` → `watchdog/guard.py` (SIGTERM / thermal pause)
+
+## Machine snapshot (t0)
+
+| Resource | Status |
+|---|---|
+| Disk free | ~713 GB (>> 50 GB) |
+| Unified RAM | 24 GB; avail (free+inactive+purgeable) ~8 GB at t0 |
+| Swap | total 6.0 GB, used ~4.7 GB — **guard uses growth rate, not absolute %** |
+| Thermal | no warning / no speed limit recorded |
+| Checkpoints | Qwen u4/kn/u3 + phase10* + SmolLM2 triad intact (do not delete) |
+| Stack | mlx 0.32.5, mlx-lm 0.32.2 (has `dynamic_quant`, `gptq`, `awq`, `dwq`, `--quant-predicate` mixed_*) |
+
+## Schedule (wall-time estimates)
+
+| Block | Est. wall | Notes |
+|---|---:|---|
+| Setup + novelty P0 | 1 h | guard, ledger, NOVELTY |
+| **P0a** C4 cal leak fix | 3–4 h | sens + kn@4.5 + 3 eval domains |
+| **P0b** baselines gauntlet | 5–7 h | mlx dynamic/mixed/GPTQ/AWQ/DWQ + llama.cpp if available |
+| **P1** genuine sensitivity | 6–10 h | resumable JSONL; re-knapsack @3.5/4.0/4.5 |
+| **P2** non-additivity / re-lin | 3–5 h | after P1 |
+| **P3** richer search + Pareto | 4–6 h | cut gs sweep if late |
+| **P4** scale/families | 8–12 h | skip 8B if preflight fails |
+| **P5** downstream | 4–8 h | sample limits logged |
+| **P6** SW × group | 2–4 h | |
+| **P7** latency knapsack | 2–3 h | **cut first if overtime** |
+| **P8** robustness | 4–6 h | **cut second if overtime** |
+| Docs / PAPER_DRAFT / SUMMARY | 2 h | continuous updates |
+| **Total** | ~40–60 h | Prefer finish P0–P2 complete over half-done P4–P8 |
+
+Cooldown: 120 s between heavy jobs; 10 min after jobs >1 h. Session under `caffeinate -i`.
+
+## Decisions this run (also `DECISIONS.md`)
+
+- Watchdog alerts-only → added `watchdog/guard.py`; `run.sh` defaults to guard.
+- Cal leak fix: C4 `allenai/c4` en validation; hold out disjoint docs for C4 eval; never use WikiText train for selection.
+- Eval headline: ≥64×1024 WikiText-2 test, seed 43; also C4 held-out + code slice.
+- Size match: ≤0.5% on-disk bytes or label "not size-matched".
+- Bootstrap: ≥5000 paired per-seq; never claim p=0 (use `<1/B`).
+- Parallel-cli billing empty → novelty via arXiv API + WebSearch/WebFetch only; logged in NOVELTY.md.
+- Semantic Scholar rate-limited → prefer arXiv IDs from opened pages.
+
+## Experiment ledger
+
+| ID | Hypothesis | Config | Est. | Result |
+|---|---|---|---|---|
+| P0a | KL-knapsack@4.5 gain survives C4 cal + multi-domain eval (vs WikiText-train leak) | Qwen3-1.7B; C4 cal 8×512; kn@4.5; genuine pack; eval WikiText-test + C4 heldout + stack-smol; N=64×1024; seed 43; boot 5000 | ~3–4 h | **RUNNING** |
+
+## Health log
+
+### t0 — 2026-12-16
+
+- disk free ~713 GB; avail RAM ~8 GB; swap used ~4.7/6.0 GB; thermal clear
+- guard self-test: pending
+
+## Progress log
+
+### Setup
+
+- Read README / REPORT / FINAL_AUDIT / AUTONOMOUS_RUN / DECISIONS / watchdog / config / mlx_quant
+- Branch `paper-extension` created
+- Guard written; novelty P0 in progress
+### health 2026-12-16T14:07:18Z
+/dev/disk3s1s1   926Gi    12Gi   712Gi     2%    455k  4.3G    0%   /
+total = 6144.00M  used = 4444.25M  free = 1699.75M  (encrypted)
+avail_GB=11.06
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded

@@ -1,0 +1,8 @@
+{
+  "dataset": "allenai/c4",
+  "config": "en",
+  "split": "validation",
+  "n_docs": 1000,
+  "seed": 42,
+  "note": "shuffled after streaming first max_docs long-enough docs"
+}
