@@ -133,3 +133,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T17:17:35Z
 - **p0b_llamacpp**: rc=0 ok=True elapsed_min=7.2 attempt=1
+
+### queue 2026-12-16T17:23:18Z
+- **p0b_eval**: rc=1 ok=False elapsed_min=4.7 attempt=1

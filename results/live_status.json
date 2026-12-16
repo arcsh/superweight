@@ -1,11 +1,11 @@
 {
-  "job": "p0b_llamacpp",
+  "job": "p0b_eval",
   "rows_done": null,
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
   "state": "done",
-  "pid": 14711,
-  "guard_pid": 14707,
-  "updated_utc": "2026-12-16T17:17:35.752090+00:00",
+  "pid": 15802,
+  "guard_pid": 15798,
+  "updated_utc": "2026-12-16T17:23:18.291998+00:00",
   "thermal_level": 1
 }
