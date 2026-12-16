@@ -29,11 +29,11 @@
     },
     "p4_qwen4b": {
       "status": "failed",
-      "rc": 127,
-      "elapsed_s": 132.4731650352478,
-      "finished": "2026-12-16T18:01:13.654663+00:00",
-      "summary": "rc=127 ok=False elapsed_min=2.2 attempt=1",
-      "attempts": 1
+      "rc": 126,
+      "elapsed_s": 71.80526804924011,
+      "finished": "2026-12-16T18:02:25.530174+00:00",
+      "summary": "rc=126 ok=False elapsed_min=1.2 attempt=2",
+      "attempts": 2
     },
     "p4_llama3b": {
       "status": "pending",
