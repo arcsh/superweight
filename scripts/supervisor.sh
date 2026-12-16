@@ -82,12 +82,14 @@ _run_loop() {
       thermal_critical_sleep=0
     fi
     set +e
-    local only_args=()
+    local rc=0
     if [[ -n "${QUEUE_ONLY:-}" ]]; then
-      only_args=(--only "$QUEUE_ONLY")
+      caffeinate -dimsu "$PY" "$ROOT/scripts/run_queue.py" --deadline "$deadline_iso" --k-hours "$K_HOURS" --only "$QUEUE_ONLY"
+      rc=$?
+    else
+      caffeinate -dimsu "$PY" "$ROOT/scripts/run_queue.py" --deadline "$deadline_iso" --k-hours "$K_HOURS"
+      rc=$?
     fi
-    caffeinate -dimsu "$PY" "$ROOT/scripts/run_queue.py" --deadline "$deadline_iso" --k-hours "$K_HOURS" "${only_args[@]}"
-    local rc=$?
     set -e
     echo "supervisor: run_queue rc=$rc at $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$LOG"
     if (( rc == 0 )); then

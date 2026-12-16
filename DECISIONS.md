@@ -91,3 +91,4 @@ K_HOURS=16 full tier
 - Soak rate: ~1.0 rows/s; P1 done; analyze done; p6 outputs already valid.
 - Cut order if needed: p8 (already omitted), then p4_llama3b, p4_qwen4b, p5, p2.
 - Framing tentative from smoke: method+analysis — will confirm after real p0b_eval.
+RELAUNCH 2026-12-16T16:50:56Z → 2026-12-17T08:50:56Z
