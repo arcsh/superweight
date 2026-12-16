@@ -1,11 +1,11 @@
 {
-  "job": "p1_pack_eval",
+  "job": "p0b_dynamic",
   "rows_done": null,
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
-  "state": "done",
-  "pid": 12473,
-  "guard_pid": 12469,
-  "updated_utc": "2026-12-16T17:05:02.158634+00:00",
+  "state": "running",
+  "pid": 14192,
+  "guard_pid": 14188,
+  "updated_utc": "2026-12-16T17:06:32.432419+00:00",
   "thermal_level": 1
 }
