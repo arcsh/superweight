@@ -17,6 +17,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.safety import init_safety
+
+init_safety(light=False)
+
 from src.config import DEFAULT_GROUP_SIZE, PRIMARY_MODEL, RESULTS_DIR, SEED
 from src.mlx_quant import CHECKPOINTS_DIR, release_mlx
 from src.model_io import save_json

@@ -80,9 +80,16 @@ Cooldown: 120 s between heavy jobs; 10 min after jobs >1 h. Session under `caffe
 - Finding: cal-domain shift does **not** kill the method on natural language; code domain shows no gain at 4.5 bpw
 - Source: `results/p0a_multidomain_eval.json`
 
+### Session 2 (K=16 full tier) — 2026-12-16
+
+- Budget: **full** (STEP1 + P1,P0b,P4,P2,P5,P6 + paper)
+- STEP1 watchdog: **PASS** (11/11 SELFTEST) — commit `0accfcf`
+- Queue: `scripts/queue.yaml` + `scripts/run_queue.py` under `caffeinate -dimsu`
+- P1 smoke: PASS (`results/p1_smoke_ok.json`)
+
 ### Next
 
-- P0b baselines gauntlet (mlx dynamic/mixed/GPTQ/AWQ/DWQ + llama.cpp)
+- Detached queue: P1 sweep → … → paper
 ### health 2026-12-16T14:07:18Z
 /dev/disk3s1s1   926Gi    12Gi   712Gi     2%    455k  4.3G    0%   /
 total = 6144.00M  used = 4444.25M  free = 1699.75M  (encrypted)

@@ -1,0 +1,8 @@
+{
+  "git_commit": "f5a49504749056fe616932c434ae71e7060c241d",
+  "attempt": "pip install mlx-optiq",
+  "pip_rc": 1,
+  "pip_stdout_tail": "x_11_0_arm64.whl (24 kB)\nUsing cached certifi-2026.11.20-py3-none-any.whl (127 kB)\nUsing cached et_xmlfile-2.0.0-py3-none-any.whl (18 kB)\nDownloading mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)\nUsing cached pycparser-3.12-py3-none-any.whl (62 kB)\nDownloading sniffio-1.3.1-py3-none-any.whl (10 kB)\nBuilding wheels for collected packages: pygame\n  Building wheel for pygame (pyproject.toml): started\n  Building wheel for pygame (pyproject.toml): finished with status 'error'\nFailed to build pygame\n",
+  "pip_stderr_tail": "thon.framework/Versions/3.14/include/python3.14', '-c', 'src_c/_sdl2/sdl2.c', '-o', 'build/temp.macosx-26.0-arm64-cpython-314/src_c/_sdl2/sdl2.o', '-Wall', '-Wno-error=unknown-pragmas']' returned non-zero exit status 1.\n      [end of output]\n  \n  note: This error originates from a subprocess, and is likely not a problem with pip.\n  ERROR: Failed building wheel for pygame\nerror: failed-wheel-build-for-install\n\n\u00d7 Failed to build installable wheels for some pyproject.toml based projects\n\u2570\u2500> pygame\n",
+  "available": false
+}

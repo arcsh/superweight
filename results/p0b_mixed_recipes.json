@@ -1,0 +1,38 @@
+{
+  "git_commit": "f5a49504749056fe616932c434ae71e7060c241d",
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-metal": "0.32.5"
+  },
+  "recipes": {
+    "mixed_2_6": {
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-mixed_2_6",
+      "bytes": 0,
+      "rc": 1,
+      "log": "/Users/arcsh/super-weight/results/p0b_convert_mixed_2_6.log",
+      "reused": false
+    },
+    "mixed_3_4": {
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-mixed_3_4",
+      "bytes": 0,
+      "rc": 1,
+      "log": "/Users/arcsh/super-weight/results/p0b_convert_mixed_3_4.log",
+      "reused": false
+    },
+    "mixed_3_6": {
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-mixed_3_6",
+      "bytes": 0,
+      "rc": 1,
+      "log": "/Users/arcsh/super-weight/results/p0b_convert_mixed_3_6.log",
+      "reused": false
+    },
+    "mixed_4_6": {
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-mixed_4_6",
+      "bytes": 0,
+      "rc": 1,
+      "log": "/Users/arcsh/super-weight/results/p0b_convert_mixed_4_6.log",
+      "reused": false
+    }
+  }
+}

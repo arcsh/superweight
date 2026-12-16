@@ -48,8 +48,8 @@ def fake_quantize_weight(
     Groups along the input (last) dimension. Protected (out, in) coords are
     excluded from scale computation then restored to original fp16 values.
     """
-    if bits not in (2, 3, 4, 8):
-        raise ValueError(f"bits must be in {{2,3,4,8}}, got {bits}")
+    if bits not in (2, 3, 4, 5, 6, 8):
+        raise ValueError(f"bits must be in {{2,3,4,5,6,8}}, got {bits}")
     dtype = weight.dtype
     w = np.array(weight.astype(mx.float32))
     orig = w.copy()
