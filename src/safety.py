@@ -1,0 +1,123 @@
+"""In-process safety for experiment scripts (pairs with watchdog/guard.py)."""
+
+from __future__ import annotations
+
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+
+_INIT = False
+_FLUSH_HOOKS: list = []
+
+
+def register_flush(fn) -> None:
+    """Register callback invoked before dead-man os._exit(3)."""
+    _FLUSH_HOOKS.append(fn)
+
+
+def check_model_fits(n_params: int, dtype: str = "float16") -> None:
+    """Refuse if weights + 3 GB headroom > 15 GB."""
+    bpe = {"float16": 2, "bfloat16": 2, "float32": 4, "float8": 1}.get(dtype, 2)
+    weight_gb = (n_params * bpe) / (1024**3)
+    if weight_gb + 3.0 > 15.0:
+        print(
+            f"safety: model too large ({weight_gb:.2f} GB weights + 3 GB headroom > 15 GB)",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
+
+def _set_mlx_limits(*, mem_gb: float = 14.0, cache_gb: float = 2.0) -> None:
+    try:
+        import mlx.core as mx
+    except ImportError:
+        return
+    # allow test override
+    mem_gb = float(os.environ.get("SAFETY_MEM_LIMIT_GB", mem_gb))
+    cache_gb = float(os.environ.get("SAFETY_CACHE_LIMIT_GB", cache_gb))
+    mem_b = int(mem_gb * 1024**3)
+    cache_b = int(cache_gb * 1024**3)
+    set_lim = getattr(mx, "set_memory_limit", None)
+    if set_lim is None and hasattr(mx, "metal"):
+        set_lim = getattr(mx.metal, "set_memory_limit", None)
+    if set_lim is not None:
+        try:
+            set_lim(mem_b)
+            got = getattr(mx, "get_memory_limit", lambda: None)()
+            print(f"safety: mlx memory_limit={got}", flush=True)
+        except Exception as e:
+            print(f"safety: set_memory_limit failed: {e}", file=sys.stderr)
+    set_cache = getattr(mx, "set_cache_limit", None)
+    if set_cache is None and hasattr(mx, "metal"):
+        set_cache = getattr(mx.metal, "set_cache_limit", None)
+    if set_cache is not None:
+        try:
+            set_cache(cache_b)
+        except Exception as e:
+            print(f"safety: set_cache_limit failed: {e}", file=sys.stderr)
+
+
+def _deadman(heartbeat_path: Path, max_age_s: float = 60.0, poll_s: float = 15.0) -> None:
+    while True:
+        time.sleep(poll_s)
+        try:
+            if not heartbeat_path.exists():
+                age = max_age_s + 1
+            else:
+                ts = float(heartbeat_path.read_text().strip().split()[0])
+                age = time.time() - ts
+        except Exception:
+            age = max_age_s + 1
+        if age > max_age_s:
+            print(
+                f"safety: dead-man: heartbeat age {age:.1f}s > {max_age_s}s; flushing + exit 3",
+                file=sys.stderr,
+                flush=True,
+            )
+            for fn in list(_FLUSH_HOOKS):
+                try:
+                    fn()
+                except Exception as e:
+                    print(f"safety: flush hook error: {e}", file=sys.stderr)
+            os._exit(3)
+
+
+def init_safety(*, light: bool = False) -> None:
+    """Call at top of every experiment script.
+
+    If GUARD_PGID unset and not light → exit 2.
+    Sets MLX memory/cache caps. Starts dead-man heartbeat thread.
+    """
+    global _INIT
+    if _INIT:
+        return
+    _INIT = True
+
+    pgid = os.environ.get("GUARD_PGID")
+    if not light and not pgid:
+        print(
+            "safety: GUARD_PGID unset — refuse unguarded heavy run (use ./watchdog/run.sh)",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
+    _set_mlx_limits(mem_gb=14.0, cache_gb=2.0)
+
+    if light:
+        return
+
+    hb = os.environ.get("GUARD_HEARTBEAT")
+    if not hb:
+        # default path next to guard
+        hb = str(Path(__file__).resolve().parents[1] / "watchdog" / "heartbeat")
+    max_age = float(os.environ.get("SAFETY_HEARTBEAT_MAX_AGE_S", "60"))
+    poll = float(os.environ.get("SAFETY_HEARTBEAT_POLL_S", "15"))
+    t = threading.Thread(
+        target=_deadman,
+        args=(Path(hb), max_age, poll),
+        name="safety-deadman",
+        daemon=True,
+    )
+    t.start()
