@@ -1,0 +1,7 @@
+CMD: /Users/arcsh/super-weight/.venv/bin/python -m mlx_lm convert --hf-path Qwen/Qwen3-1.7B-Base --mlx-path /Users/arcsh/super-weight/checkpoints/qwen3-1.7b-mixed_2_6 -q --q-group-size 64 --quant-predicate mixed_2_6
+[INFO] Loading
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1976.85it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[INFO] Using dtype: bfloat16
+[INFO] Quantizing
+[INFO] Quantized model with 2.979 bits per weight.
