@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "steps": {
+    "pip_lm_eval": {
+      "rc": 0,
+      "elapsed_s": 20.191250801086426,
+      "timeout": false,
+      "log": "/Users/arcsh/super-weight/results/e0_pip_lm_eval.log"
+    },
+    "tectonic": {
+      "rc": 0,
+      "elapsed_s": 0.4483530521392822,
+      "timeout": false,
+      "log": "/Users/arcsh/super-weight/results/e0_tectonic.log"
+    },
+    "prefetch_model_c4": {
+      "rc": 0,
+      "elapsed_s": 348.0702111721039,
+      "timeout": false,
+      "log": "/Users/arcsh/super-weight/results/e0_prefetch.log"
+    },
+    "lm_eval_tasks": {
+      "rc": 0,
+      "elapsed_s": 12.234908103942871,
+      "timeout": false,
+      "log": "/Users/arcsh/super-weight/results/e0_lm_eval_tasks.log"
+    }
+  },
+  "lm_eval_ok": true,
+  "model_prefetch_ok": true,
+  "git_commit": "5b5230d3ec2add8f4a5b7989211297963ef2cc9d"
+}

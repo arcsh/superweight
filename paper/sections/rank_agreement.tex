@@ -1,0 +1,26 @@
+Fake-RTN and genuine-MLX per-module KL rankings agree strongly at low bits and
+weaken as bit width rises.
+Figure~\ref{fig:rank} reports Spearman correlation versus bits for the raw
+fake--genuine comparison, a split-calibration reliability ceiling, and a
+disattenuated estimate. When high-bit KLs approach the noise floor, we restrict
+agreement to modules whose KL exceeds three times the absolute A--B difference.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/rank_agreement.pdf}
+\caption{Fake vs genuine rank agreement versus bits, with reliability ceiling
+and disattenuated correlation. Error bars are bootstrap CIs when available.}
+\label{fig:rank}
+\end{figure}
+
+At 3 bits, Spearman is \SpearmanBitThree{}; at 4 bits, \SpearmanBitFour{};
+at 5--8 bits the raw values are \SpearmanBitFive{}, \SpearmanBitSix{}, and
+\SpearmanBitEight{}. Reliability-corrected numbers appear in
+Table~\ref{tab:reliability}.
+
+\begin{table}[t]
+\centering
+\input{tables/reliability.tex}
+\caption{Split-calibration reliability and disattenuated fake--genuine Spearman.}
+\label{tab:reliability}
+\end{table}

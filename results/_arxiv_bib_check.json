@@ -1,0 +1,73 @@
+{
+  "mpqsurvey2025": {
+    "aid": "2510.16805",
+    "ok": true,
+    "title": "Mixed-Precision Quantization for Language Models: Techniques and Prospects",
+    "authors": [
+      "Marios Fournarakis",
+      "Olga Krestinskaya",
+      "Jinane Bazzi",
+      "Khaled N. Salama",
+      "Fadi Kurdahi",
+      "Ahmed M. Eltawil",
+      "Mohammed E. Fouda"
+    ],
+    "in_novelty": true
+  },
+  "casa2026": {
+    "aid": "2609.25916",
+    "ok": true,
+    "title": "Beyond Scalar Sensitivity: Activation-Aware Mixed-Precision LLM Quantization with Cross-Layer Refinement",
+    "authors": [
+      "Yuma Ichikawa"
+    ],
+    "in_novelty": true
+  },
+  "ram2026": {
+    "aid": "2609.33923",
+    "ok": false,
+    "title": "Quantization Error Is Spectrally Flat: A Single Random Probe Is a Calibrated, Data-Free Sensitivity Estimator, with Application to Budget-Targeted Mixed-Precision Quantization",
+    "authors": [
+      "T Kennedy"
+    ],
+    "in_novelty": true
+  },
+  "fampwq2026": {
+    "aid": "2608.24945",
+    "ok": false,
+    "err": "URLError(TimeoutError('timed out'))"
+  },
+  "nsds2026": {
+    "aid": "2603.17354",
+    "ok": true,
+    "title": "Beyond Outliers: A Data-Free Layer-wise Mixed-Precision Quantization Approach Driven by Numerical and Structural Dual-Sensitivity",
+    "authors": [
+      "Xinrong Chen",
+      "Zunhai Su",
+      "Xiao Liang",
+      "Jing Xiong",
+      "Wendong Xu",
+      "He Xiao",
+      "Chaofan Tao",
+      "Wei Zhang",
+      "Ruobing Xie",
+      "Lei Jiang",
+      "Hayden Kwok-Hay So",
+      "Ngai Wong"
+    ],
+    "in_novelty": true
+  },
+  "scalebits2026": {
+    "aid": "2602.17698",
+    "ok": true,
+    "title": "ScaleBITS: Scalable Bitwidth Search for Hardware-Aligned Mixed-Precision LLMs",
+    "authors": [
+      "Timothy Chou",
+      "Josh Fromm",
+      "Zichang Liu",
+      "Yunjie Pan",
+      "Christina Fragouli"
+    ],
+    "in_novelty": true
+  }
+}

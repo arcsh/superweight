@@ -1,0 +1,26 @@
+Size-matched comparisons are the main claim surface.
+Figure~\ref{fig:pareto} plots WikiText-2 and held-out C4 perplexity against
+on-disk MB for uniform grids, mlx-lm mixed recipes, and fake/genuine knapsacks.
+Every point reports MB and bpw; pairs within $0.5\%$ bytes receive paired
+bootstrap CIs. Budget-matched knapsacks oppose each mixed recipe at that
+recipe's exact byte size.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/pareto.pdf}
+\caption{Size-matched Pareto frontier: PPL versus on-disk MB (WikiText and C4).}
+\label{fig:pareto}
+\end{figure}
+
+Relative to uniform INT4, the best size-matched knapsack delta is
+\DeltaPPLOursVsUFour{} with CI
+$[\DeltaPPLOursVsUFourCILo{},\DeltaPPLOursVsUFourCIHi{}]$ when the pair is
+matched. Mixed recipes that beat knapsacks at matched size are reported as such;
+we do not rebrand smaller mixed checkpoints as broken.
+
+\begin{table}[t]
+\centering
+\input{tables/e3_matched.tex}
+\caption{Matched-pair comparisons with on-disk MB and bpw.}
+\label{tab:matched}
+\end{table}

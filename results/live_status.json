@@ -1,11 +1,10 @@
 {
-  "job": "paper_assets",
-  "rows_done": null,
-  "rows_total": null,
-  "last_progress_utc": "2026-12-16T16:32:08Z",
+  "job": "e0_setup",
+  "rows_done": 4,
+  "rows_total": 4,
+  "last_progress_utc": "2026-12-16T19:41:48Z",
   "state": "done",
-  "pid": 30981,
-  "guard_pid": 30977,
-  "updated_utc": "2026-12-16T18:57:58.388256+00:00",
-  "thermal_level": 1
+  "pid": 36954,
+  "guard_pid": 36950,
+  "updated_utc": "2026-12-16T19:41:51.662753+00:00"
 }

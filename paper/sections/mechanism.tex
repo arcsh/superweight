@@ -1,0 +1,8 @@
+Reconstruction error between fake-RTN dequantization and MLX dequantization
+explains much of the residual rank gap.
+We measure per-tensor MSE against the original weights and introduce a
+\emph{fake-MLX-exact} probe: fake RTN with scales/biases rounded to the MLX
+storage dtype and range rule. Spearman(fake-MLX-exact, genuine) tests whether
+scale/bias precision dominates at high bits. Either outcome is informative:
+if the probe closes the gap, simulation fidelity is mostly a dtype issue; if
+not, kernel nonlinearities remain.

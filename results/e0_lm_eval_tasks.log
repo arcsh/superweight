@@ -1,0 +1,7 @@
+CMD: /Users/arcsh/super-weight/.venv/bin/python -c from lm_eval import tasks; tasks.get_task_dict(['arc_easy']); print('ok')
+<string>:1: DeprecationWarning: get_task_dict is deprecated. Use TaskManager.load() instead.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/2251 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 2251/2251 [00:00<00:00, 99650.41 examples/s]
+Generating test split:   0%|          | 0/2376 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 2376/2376 [00:00<00:00, 678444.16 examples/s]
+Generating validation split:   0%|          | 0/570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 570/570 [00:00<00:00, 303857.81 examples/s]
+ok
