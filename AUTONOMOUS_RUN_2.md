@@ -51,7 +51,7 @@ Cooldown: 120 s between heavy jobs; 10 min after jobs >1 h. Session under `caffe
 
 | ID | Hypothesis | Config | Est. | Result |
 |---|---|---|---|---|
-| P0a | KL-knapsack@4.5 gain survives C4 cal + multi-domain eval (vs WikiText-train leak) | Qwen3-1.7B; C4 cal 8×512; kn@4.5; genuine pack; eval WikiText-test + C4 heldout + stack-smol; N=64×1024; seed 43; boot 5000 | ~3–4 h | **RUNNING** |
+| P0a | KL-knapsack@4.5 gain survives C4 cal + multi-domain eval (vs WikiText-train leak) | Qwen3-1.7B; C4 cal 8×512; kn@4.5; genuine pack 979.4 MB; eval N=64×1024; boot 5000; code=`humaneval+mbpp` (stack-smol gated) | ~3–4 h | **PASS on WikiText+C4; NULL on code** |
 
 ## Health log
 
@@ -66,7 +66,22 @@ Cooldown: 120 s between heavy jobs; 10 min after jobs >1 h. Session under `caffe
 
 - Read README / REPORT / FINAL_AUDIT / AUTONOMOUS_RUN / DECISIONS / watchdog / config / mlx_quant
 - Branch `paper-extension` created
-- Guard written; novelty P0 in progress
+- Guard written; novelty P0 done
+
+### P0a complete
+
+- C4 sens 784 rows (~11 min); Spearman(WE,KL)=0.866; SW still `(2,1793,1821)`
+- Alloc vs WikiText-cal: bit agreement 111/196 (56.6%); layer2 `down_proj` still 8-bit
+- Pack: 979.423 MB vs u4 979.677 (−0.026%); packed uint32
+- **WikiText-2 test:** u4 12.44 / kn_c4 **11.91** / kn_wt 12.08 — Δ(u4−kn_c4)=**0.536** CI [0.442, 0.645] p`<1/5000` win 95.3%
+- **C4 held-out:** u4 18.12 / kn_c4 **17.27** / kn_wt 17.45 — Δ=**0.851** CI [0.705, 1.012] win 96.9%
+- **Code (HumanEval+MBPP):** u4 3.120 / kn_c4 3.122 — Δ=−0.003 CI [−0.019, 0.013] **null**
+- Finding: cal-domain shift does **not** kill the method on natural language; code domain shows no gain at 4.5 bpw
+- Source: `results/p0a_multidomain_eval.json`
+
+### Next
+
+- P0b baselines gauntlet (mlx dynamic/mixed/GPTQ/AWQ/DWQ + llama.cpp)
 ### health 2026-12-16T14:07:18Z
 /dev/disk3s1s1   926Gi    12Gi   712Gi     2%    455k  4.3G    0%   /
 total = 6144.00M  used = 4444.25M  free = 1699.75M  (encrypted)
