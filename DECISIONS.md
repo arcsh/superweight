@@ -14,15 +14,21 @@
 - VALIDATION: skip mlx-lm OLMo (hard exit: install ai2-olmo); detection via transformers CPU.
 - Phase3 eval subset 32×1024 (not full 64) for time box; numbers comparable within harness.
 - Secondary model full pipeline skipped (time); detection+knapsack only on Qwen3-1.7B-Base.
-- Project complete: all phases committed; self-check OK.
-- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
-- VALIDATION: transformers CPU detection (mlx-lm OLMo unsupported without ai2-olmo).
-- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
 - Ablation (d) SW+SA restore skipped: MLX activation inject not implemented.
-- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
 - Phase2 sweep: 196 modules × [2, 3, 4, 8] bits on cal (8, 512).
-- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
-- Phase2 sweep: 196 modules × [2, 3, 4, 8] bits on cal (8, 512).
-- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
-- Phase3 eval subset: (32, 1024) (full was (64, 1024)) for time box.
-- Phase3: mlx-lm mixed-precision recipes skipped (no clear predicate API in installed version).
+- Phase3 (earlier note): mlx-lm mixed-precision skipped pending API clarity — superseded by Phase5.
+
+## Genuine quantization (phases 5–7)
+
+- Use mlx-lm `quantize_model(..., quant_predicate=)` returning `{bits, group_size, mode:"affine"}` per path.
+- Remap knapsack keys `layers.*` → MLX `model.layers.*`.
+- Export knapsack budget **4.5** (matched to uniform-4 effective size in fake-quant Pareto).
+- Embeddings: quantize at 4-bit for u4/knapsack and 3-bit for u3 (not in original knapsack items).
+- No SW protect in MLX affine kernels — closest faithful mapping; document discrepancy.
+- Uniform INT3 supported and measured; genuine ppl worse than fake u3 (kernel mismatch).
+- Phase6 eval: same 32×1024 WikiText-2 test seed (SEED+1) as phase3.
+- Baseline logits for KL spilled to `results/_baseline_logits_fp16/` (gitignored) to fit 24GB RAM.
+- Throughput: 1 warmup + 5 trials; 512 prompt tokens + 128 gen; EOS disabled for fixed length.
+- Optional second-model genuine run skipped (protect primary experiment).
+- Checkpoints under `checkpoints/` gitignored; rebuild via phase5.
+- Phase5: genuine MLX quant via quant_predicate; paths remapped; no SW protect in MLX affine kernels.

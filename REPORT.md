@@ -4,10 +4,17 @@
 
 - **Primary:** `Qwen/Qwen3-1.7B-Base` (MLX / mlx-lm, bf16 weights)
 - **Validation:** `allenai/OLMo-1B-0724-hf` via `transformers` (detection only)
-- **Quant:** asymmetric group-wise RTN fake quant; default group_size=64; bits ∈ {2,3,4,8}
-- **Cal:** WikiText-2 TRAIN, 8×512; **Eval:** WikiText-2 TEST (phase0 full 64×1024; ablations 16×1024; phase3 32×1024)
-- **Seed:** 42. Hardware: Apple Silicon, 24GB RAM.
+- **Fake quant (phases 0–3):** asymmetric group-wise RTN; default group_size=64; bits ∈ {2,3,4,8}; SW protect where noted
+- **Genuine quant (phases 5–6):** MLX affine packed kernels via `quant_predicate`; group_size=64; no SW protect
+- **Cal:** WikiText-2 TRAIN, 8×512; **Eval:** WikiText-2 TEST (phase0 full 64×1024; ablations 16×1024; phase3/6 32×1024)
+- **Seed:** 42. Hardware: Apple Silicon, 24GB unified memory.
 - Stack: see `requirements.txt`. Decisions/compromises: `DECISIONS.md`.
+
+---
+
+# Part A — Fake-quant research (phases 0–4)
+
+These numbers use dequant-before-matmul. They are **not** deployment measurements.
 
 ## Sanity gates (Phase 0) — all must pass
 
@@ -67,7 +74,7 @@ Figure: `figures/02_ablation_ppl.png`
 - Spearman(act-weighted, KL) = **0.6214**
 - Figures: `03_sensitivity_heatmap_3bit.png`, `04_proxy_vs_kl.png`
 
-## Knapsack vs baselines (held-out eval)
+## Knapsack vs baselines (held-out eval, fake-quant)
 
 ### Knapsack sweep
 
@@ -120,20 +127,90 @@ Predicted Σ of solo-module KLs vs measured KL of the joint config on **calibrat
 
 At low budgets predicted KL **underestimates** joint damage (interactions). Eval Pareto uses measured ppl, not predictions.
 
-## Headline matched-size comparison
+## Headline matched-size comparison (fake-quant)
 
 - Uniform 4-bit + protect: ppl=12.802, eff_bits=4.500
 - Knapsack @4.5: ppl=12.035, eff_bits=4.499
 - **Δppl (uniform − knapsack) = 0.768** at matched ~4.5 ebpw
 - At ~3.5 ebpw: knapsack ppl=18.858 vs uniform-3 ppl=21.922
 
+---
+
+# Part B — Genuine MLX mixed-precision (phases 5–7)
+
+Implementation: `src/mlx_quant.py`, `scripts/phase5_genuine_quant.py`, `scripts/phase6_benchmark.py`.  
+Source of truth: `results/phase5_genuine_quant.json`, `results/phase6_benchmark.json`.
+
+## Mapping from knapsack → MLX
+
+- Research alloc keys `layers.N.module` remapped to `model.layers.N.module`.
+- Predicate returns `{bits, group_size: 64, mode: "affine"}` per module.
+- Embeddings quantized at 4-bit for u4/knapsack (3-bit for u3); embeddings were **not** knapsack items.
+- **Discrepancy:** MLX affine quant has no per-weight SW protect. Fake-quant phases did.
+- Weights verified as packed `uint32` `QuantizedLinear` / `QuantizedEmbedding` (not float fake-quant).
+
+## Checkpoints (disk)
+
+| Tag | Path | Bytes | MB | MLX bpw | Bit hist |
+|---|---|---:|---:|---:|---|
+| uniform_int4 | `checkpoints/qwen3-1.7b-uniform-int4` | 979,676,996 | 979.7 | 4.501 | {4: 197} |
+| knapsack_4_5 | `checkpoints/qwen3-1.7b-knapsack-4.5` | 979,422,930 | 979.4 | 4.500 | {3: 46, 4: 131, 8: 20} |
+| uniform_int3 | `checkpoints/qwen3-1.7b-uniform-int3` | 764,591,844 | 764.6 | 3.501 | {3: 197} |
+
+All three reload successfully. Knapsack and uniform INT4 match size within **0.03%**.
+
+## Quality (identical 32×1024 WikiText-2 test)
+
+FP16 baseline ppl on same eval: **9.777**
+
+| Method | PPL ↓ | KL(fp‖q) ↓ |
+|---|---:|---:|
+| Uniform INT4 | 12.2123 | 0.2277 |
+| Knapsack @4.5 | **11.7929** | **0.2022** |
+| Uniform INT3 | 28.4318 | 1.1021 |
+
+- **Δppl (uniform INT4 − knapsack) = 0.419** at matched ~980 MB
+- Ranking matches fake-quant (knapsack better than uniform-4). Absolute ppls differ (expected: different kernels, no SW protect).
+- Uniform INT3 genuine is **worse** than fake u3 (28.4 vs 21.9) — MLX 3-bit affine ≠ our fake RTN; still useful as a smaller/faster baseline.
+
+## Throughput (median of 5 trials after 1 warmup; 512 prompt + 128 gen)
+
+| Method | Prefill tok/s ↑ | Decode tok/s ↑ | TTFT ms ↓ | Peak mem GB ↓ |
+|---|---:|---:|---:|---:|
+| Uniform INT4 | 6430.8 | 218.9 | 80.0 | 1.66 |
+| Knapsack @4.5 | 6274.8 | 216.7 | 82.0 | 1.66 |
+| Uniform INT3 | 6257.6 | 250.1 | 82.3 | 1.42 |
+
+Knapsack prefill ~2.4% slower, decode ~1.0% slower vs uniform INT4 — small mixed-precision dispatch cost. INT3 decode is faster and uses less peak memory.
+
+Load RSS deltas (process RSS after load − before): FP16 ~3.60 GB; u4 ~0.29 GB; peak MLX during load ~0.97 GB for u4.
+
+## Fake vs genuine consistency
+
+| Method | Fake ppl | Genuine ppl | Fake KL | Genuine KL | Size (MB) |
+|---|---:|---:|---:|---:|---:|
+| Uniform 4-bit | 12.8021 | 12.2123 | 0.1960 | 0.2277 | 979.7 |
+| Knapsack @4.5 | 12.0345 | 11.7929 | 0.1452 | 0.2022 | 979.4 |
+| Uniform 3-bit | 21.9219 | 28.4318 | 0.7794 | 1.1021 | 764.6 |
+
+Figures: `08_genuine_quality_vs_size.png`, `09_genuine_throughput.png`, `10_genuine_memory.png`.
+
+## Verdict
+
+**Sensitivity-guided knapsack allocation translates into a practically useful genuine quantized system on this model:** at essentially identical checkpoint size (~980 MB), knapsack packed mixed precision beats uniform INT4 on perplexity and KL, with only a ~1% decode throughput penalty. The original fake-quant advantage was directionally correct; the genuine gap is smaller (~0.42 vs ~0.77 ppl) but still real and measured.
+
+---
+
 ## Limitations
 
-1. Fake quantization only (dequant-before-matmul), not packed int kernels.
+1. Fake quantization (Part A) is dequant-before-matmul, not packed int kernels.
 2. Eval/cal subsets sized for 24GB laptop time boxes (see DECISIONS.md).
 3. Super-activation restore ablation skipped on MLX.
 4. Secondary modern model family not fully run (time box).
 5. Additivity of per-layer KL is approximate — see ratio table.
+6. Genuine MLX path has no SW protect; embeddings force-quantized outside knapsack.
+7. Absolute fake vs genuine ppl not interchangeable (different kernels).
+8. Optional second-model genuine run skipped to protect primary experiment time.
 
 ## Surprises
 
@@ -141,6 +218,8 @@ At low budgets predicted KL **underestimates** joint damage (interactions). Eval
 2. Weight-error proxy correlates strongly with KL (ρ≈0.84) — cheap map is useful.
 3. SW protection alone barely moves uniform 3/4-bit ppl on this model at gs=64; knapsack allocation matters more than single-outlier holdout for mixed precision.
 4. Knapsack predicted KL underestimates joint error at aggressive budgets.
+5. Genuine knapsack size landed within 0.3 MB of uniform INT4 — fair quality-at-equal-size comparison.
+6. Mixed-bit dispatch overhead is small (~1% decode), not a deal-breaker.
 
 ## Checklist
 
@@ -151,6 +230,10 @@ At low budgets predicted KL **underestimates** joint damage (interactions). Eval
 - [x] Full sensitivity table + proxy correlations
 - [x] Knapsack vs baselines on held-out eval across budgets
 - [x] Additivity reported honestly
-- [x] Seven figures exist
+- [x] Seven figures exist (fake-quant)
+- [x] Genuine INT4 + knapsack + INT3 checkpoints
+- [x] Reload + packed-uint verification
+- [x] Measured size, peak mem, prefill/decode, TTFT, ppl, KL
+- [x] Figures 08–10
 - [x] REPORT / BLOG / README / DECISIONS complete
 - [x] Final git commit
