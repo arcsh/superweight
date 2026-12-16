@@ -4,8 +4,8 @@
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
   "state": "running",
-  "pid": 28821,
-  "guard_pid": 28811,
-  "updated_utc": "2026-12-16T18:45:11.131982+00:00",
+  "pid": 29809,
+  "guard_pid": 29805,
+  "updated_utc": "2026-12-16T18:53:21.854441+00:00",
   "thermal_level": 1
 }
