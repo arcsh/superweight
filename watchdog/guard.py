@@ -15,6 +15,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -285,6 +286,15 @@ def write_heartbeat() -> None:
     HEARTBEAT_PATH.write_text(f"{time.time():.3f}\n", encoding="utf-8")
 
 
+def _heartbeat_thread(stop: "threading.Event", interval: float = 5.0) -> None:
+    """Independent of poll loop so App Nap / slow vm_stat cannot starve dead-man."""
+    while not stop.wait(interval):
+        try:
+            write_heartbeat()
+        except Exception:
+            pass
+
+
 def _cap_log(log_path: Path | None) -> None:
     if log_path is None or not log_path.exists():
         return
@@ -372,6 +382,14 @@ def _guard_loop(
         },
     )
     write_heartbeat()
+    hb_stop = threading.Event()
+    hb_thr = threading.Thread(
+        target=_heartbeat_thread,
+        args=(hb_stop, 5.0),
+        name="guard-heartbeat",
+        daemon=True,
+    )
+    hb_thr.start()
 
     try:
         while True:
@@ -472,6 +490,8 @@ def _guard_loop(
         if _pid_alive(pgid):
             signal_pg(pgid, signal.SIGTERM)
         return 130
+    finally:
+        hb_stop.set()
 
 
 def main() -> int:
@@ -572,8 +592,8 @@ def main() -> int:
     # small bootstrap:
     env["GUARD_HEARTBEAT"] = str(HEARTBEAT_PATH)
     env["GUARD_LOCK"] = str(LOCK_PATH)
+    env["GUARD_PID"] = str(os.getpid())  # dead-man: alive guard ⇒ keep running
     # Child session leader: GUARD_PGID will equal getpid() in the child.
-    # We also write it to heartbeat sidecar after spawn for dead-man + external tools.
     bootstrap = (
         "import os,sys;\n"
         "os.environ['GUARD_PGID']=str(os.getpgrp());\n"

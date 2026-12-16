@@ -59,6 +59,21 @@ def _set_mlx_limits(*, mem_gb: float = 14.0, cache_gb: float = 2.0) -> None:
             print(f"safety: set_cache_limit failed: {e}", file=sys.stderr)
 
 
+def _guard_alive() -> bool:
+    pid_s = os.environ.get("GUARD_PID")
+    if not pid_s:
+        return False
+    try:
+        os.kill(int(pid_s), 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except Exception:
+        return False
+
+
 def _deadman(heartbeat_path: Path, max_age_s: float = 60.0, poll_s: float = 15.0) -> None:
     while True:
         time.sleep(poll_s)
@@ -70,9 +85,11 @@ def _deadman(heartbeat_path: Path, max_age_s: float = 60.0, poll_s: float = 15.0
                 age = time.time() - ts
         except Exception:
             age = max_age_s + 1
-        if age > max_age_s:
+        # If heartbeat stale but guard process still alive, keep going (slow poll / App Nap).
+        if age > max_age_s and not _guard_alive():
             print(
-                f"safety: dead-man: heartbeat age {age:.1f}s > {max_age_s}s; flushing + exit 3",
+                f"safety: dead-man: heartbeat age {age:.1f}s > {max_age_s}s and GUARD_PID dead; "
+                f"flushing + exit 3",
                 file=sys.stderr,
                 flush=True,
             )
