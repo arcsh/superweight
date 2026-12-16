@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -168,8 +169,10 @@ def stage_sweep(*, smoke: bool, cal_n: int, cal_len: int) -> Path:
         names = pref or names[:2]
 
     bits_list = list(BITS) if not smoke else [4, 8]
-    print(f"Caching baseline logits {tuple(cal.shape)}...")
-    baseline = cache_baseline_logits(model, cal, batch_size=1)
+    cache_key = f"{model_id.replace('/', '_')}_{tag}.npy"
+    cache_path = ROOT / "data" / "logits_cache" / cache_key
+    print(f"Caching baseline logits {tuple(cal.shape)} → {cache_path} ...")
+    baseline = cache_baseline_logits(model, cal, batch_size=1, disk_path=str(cache_path))
 
     done = load_done(out_path, tag)
     jobs = []
@@ -178,16 +181,36 @@ def stage_sweep(*, smoke: bool, cal_n: int, cal_len: int) -> Path:
             for kind in ("fake", "genuine"):
                 if (n, b, kind) not in done:
                     jobs.append((n, b, kind))
+    total_rows = len(done) + len(jobs)
     print(f"P1 sweep remaining {len(jobs)} (done={len(done)}) smoke={smoke}")
 
     partial = {"path": str(out_path), "n_done": len(done)}
+    live_path = RESULTS_DIR / "live_status.json"
+
+    def _write_live(state: str = "running") -> None:
+        payload = {
+            "job": "p1_sweep",
+            "rows_done": partial.get("n_done", 0),
+            "rows_total": total_rows,
+            "last_progress_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "state": state,
+            "pid": os.getpid(),
+        }
+        try:
+            live_path.write_text(json.dumps(payload, indent=2) + "\n")
+        except Exception:
+            pass
 
     def _flush():
         save_json(RESULTS_DIR / "p1_sweep_partial.json", partial)
+        _write_live()
 
     register_flush(_flush)
+    _write_live("loading")
 
     lmap = linear_name_map(model)
+    _write_live("running")
+    last_live = time.time()
     for ji, (name, bits, kind) in enumerate(jobs):
         t1 = time.time()
         orig = get_linear(model, name)
@@ -242,6 +265,9 @@ def stage_sweep(*, smoke: bool, cal_n: int, cal_len: int) -> Path:
         with out_path.open("a") as f:
             f.write(json.dumps(row) + "\n")
         partial["n_done"] = partial.get("n_done", 0) + 1
+        if time.time() - last_live >= 60 or ji % 5 == 0:
+            _write_live("running")
+            last_live = time.time()
         if ji % 5 == 0 or ji == len(jobs) - 1:
             print(
                 f"[{ji+1}/{len(jobs)}] {kind} {name} b{bits} kl={row['kl']:.5f} "
@@ -251,6 +277,7 @@ def stage_sweep(*, smoke: bool, cal_n: int, cal_len: int) -> Path:
         if (ji + 1) % 20 == 0:
             release_mlx()
 
+    _flush()
     del model
     release_mlx()
     return out_path

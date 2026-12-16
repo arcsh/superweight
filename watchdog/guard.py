@@ -2,9 +2,11 @@
 """Hard safety guard for unattended ML jobs on Apple Silicon.
 
 Polls every 10 s. SIGTERM child on memory/swap/disk/wall-time trips.
-Thermal trips: SIGSTOP → cool 10 min → SIGCONT; kill after 3 consecutive.
+Thermal (Darwin notify levels): nominal/fair → ignore; serious → SIGSTOP
+until ≤fair or 5 min (max 4 pauses/hour); critical → SIGTERM (128).
 Power: not on AC → SIGSTOP; battery > 10 min → TERM (129).
-No sudo. Logs to watchdog/trips.log.
+Heartbeat thread every 5 s (independent of sensor poll). Sensor timeout=10.
+No sudo. Logs to watchdog/trips.log + results/live_status.json.
 """
 
 from __future__ import annotations
@@ -51,12 +53,51 @@ def _env_float(name: str, default: float) -> float:
     return float(v)
 
 
-def _run(cmd: list[str], timeout: float = 8.0) -> str:
+LIVE_STATUS = HERE.parent / "results" / "live_status.json"
+
+# Darwin thermalpressurelevel: 0 nominal, 1 fair/moderate, 2 serious/heavy, 3 critical
+THERMAL_NOMINAL = 0
+THERMAL_FAIR = 1
+THERMAL_SERIOUS = 2
+THERMAL_CRITICAL = 3
+
+
+def _run(cmd: list[str], timeout: float = 10.0) -> str:
+    # T13: optional injected delay on a named sensor (must not stall heartbeat thread)
+    try:
+        slow_s = os.environ.get("WATCHDOG_SLOW_SENSOR_S", "")
+        match = os.environ.get("WATCHDOG_SLOW_SENSOR_CMD", "vm_stat")
+        if slow_s and match and match in " ".join(cmd):
+            time.sleep(float(slow_s))
+    except Exception:
+        pass
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
         return (p.stdout or "") + "\n" + (p.stderr or "")
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
         return ""
+
+
+def write_live_status(**fields) -> None:
+    """Merge fields into results/live_status.json (best-effort)."""
+    try:
+        LIVE_STATUS.parent.mkdir(parents=True, exist_ok=True)
+        cur: dict = {}
+        if LIVE_STATUS.exists():
+            try:
+                import json as _json
+
+                cur = _json.loads(LIVE_STATUS.read_text(encoding="utf-8"))
+            except Exception:
+                cur = {}
+        cur.update(fields)
+        cur["guard_pid"] = os.getpid()
+        cur["updated_utc"] = datetime.now(timezone.utc).isoformat()
+        import json as _json
+
+        LIVE_STATUS.write_text(_json.dumps(cur, indent=2) + "\n", encoding="utf-8")
+    except Exception:
+        pass
 
 
 def page_size() -> int:
@@ -359,16 +400,20 @@ def _guard_loop(
     t0 = time.time()
     low_mem_since: float | None = None
     swap_hist: list[tuple[float, int]] = []
-    thermal_streak = 0
     cooling = False
     cool_until = 0.0
+    serious_pause_times: list[float] = []
     batt_since: float | None = None
     power_paused = False
+    job_state = "running"
 
     avail_min_gb = _env_float("WATCHDOG_AVAIL_MIN_GB", 3.0)
     low_mem_hold_s = _env_float("WATCHDOG_LOW_MEM_HOLD_S", 30.0)
     batt_kill_s = _env_float("WATCHDOG_BATT_KILL_S", 600.0)
     wall_mult = _env_float("WATCHDOG_WALL_MULT", 3.0)
+    # serious cool: wait ≤fair or this many seconds (default 5 min; tests override)
+    serious_cool_s = _env_float("WATCHDOG_THERMAL_COOL_S", 300.0)
+    max_serious_per_hour = int(_env_float("WATCHDOG_MAX_SERIOUS_PER_HOUR", 4.0))
 
     log_trip(
         "attach" if attach else "start",
@@ -382,6 +427,7 @@ def _guard_loop(
         },
     )
     write_heartbeat()
+    write_live_status(job=label, state="running", pid=pgid, rows_done=None, rows_total=None)
     hb_stop = threading.Event()
     hb_thr = threading.Thread(
         target=_heartbeat_thread,
@@ -399,6 +445,7 @@ def _guard_loop(
             rc = poll_child()
             if rc is not None:
                 log_trip("exit", "DONE", {"rc": rc, "elapsed_s": round(time.time() - t0, 1)})
+                write_live_status(state="done", pid=pgid)
                 return int(rc)
 
             now = time.time()
@@ -421,6 +468,8 @@ def _guard_loop(
                     log_trip("on_battery", "SIGSTOP", {"pgid": pgid})
                     signal_pg(pgid, signal.SIGSTOP)
                     power_paused = True
+                    job_state = "paused_battery"
+                    write_live_status(state=job_state, pid=pgid)
                 elif now - batt_since >= batt_kill_s:
                     return _kill_pg_verify(pgid, "battery>10min", 129)
             else:
@@ -428,6 +477,8 @@ def _guard_loop(
                     log_trip("ac_restored", "SIGCONT", {"pgid": pgid})
                     signal_pg(pgid, signal.SIGCONT)
                     power_paused = False
+                    job_state = "running"
+                    write_live_status(state=job_state, pid=pgid)
                 batt_since = None
 
             # Memory available
@@ -454,26 +505,65 @@ def _guard_loop(
                 if now - oldest_t >= 60 and (su - oldest_u) > 2 * GB:
                     return _kill_pg_verify(pgid, "swap_growth>2GB/5min", 127)
 
-            # Thermal: pause / resume / kill (skip while power-paused)
+            # Thermal v3: nominal/fair ignore; serious pause≤5min; critical TERM
+            # thermal_min_notify kept for attach/legacy: if >=3, only critical acts.
             if not power_paused:
+                level = thermal_notify_level()
+                if level is None:
+                    level = THERMAL_NOMINAL
+                # When attach uses therm_min=3, ignore serious pauses
+                effective = level
+                if thermal_min_notify >= THERMAL_CRITICAL:
+                    effective = level if level >= THERMAL_CRITICAL else THERMAL_NOMINAL
+                elif thermal_min_notify == THERMAL_SERIOUS:
+                    # only serious+ (legacy tests that set min=2)
+                    pass
+
                 if cooling:
-                    if now >= cool_until:
-                        log_trip("thermal_cool_done", "SIGCONT", {"streak": thermal_streak})
+                    # Resume when ≤ fair OR cool window elapsed
+                    if effective <= THERMAL_FAIR or now >= cool_until:
+                        log_trip(
+                            "thermal_serious_resume",
+                            "SIGCONT",
+                            {"level": effective, "cool_s": round(now - (cool_until - serious_cool_s), 1)},
+                        )
                         signal_pg(pgid, signal.SIGCONT)
                         cooling = False
-                elif thermal_trip(min_notify=thermal_min_notify):
-                    thermal_streak += 1
-                    if thermal_streak >= 3:
-                        return _kill_pg_verify(pgid, "thermal_3x", 128)
-                    log_trip("thermal", "SIGSTOP_cool_10min", {"streak": thermal_streak})
-                    signal_pg(pgid, signal.SIGSTOP)
-                    cooling = True
-                    # test mode: shorter cool via env
-                    cool_s = _env_float("WATCHDOG_THERMAL_COOL_S", 600.0)
-                    cool_until = now + cool_s
+                        job_state = "running"
+                        write_live_status(state=job_state, pid=pgid, thermal_level=effective)
+                elif effective >= THERMAL_CRITICAL:
+                    write_live_status(state="killed_thermal_critical", pid=pgid, thermal_level=effective)
+                    return _kill_pg_verify(pgid, "thermal_critical", 128, {"level": effective})
+                elif effective >= THERMAL_SERIOUS:
+                    serious_pause_times = [t for t in serious_pause_times if now - t <= 3600]
+                    if len(serious_pause_times) >= max_serious_per_hour:
+                        log_trip(
+                            "thermal_serious_cap",
+                            "CONTINUE",
+                            {"level": effective, "pauses_1h": len(serious_pause_times)},
+                        )
+                        # macOS throttling is enough; do not pause again this hour
+                    else:
+                        serious_pause_times.append(now)
+                        log_trip(
+                            "thermal_serious",
+                            "SIGSTOP",
+                            {
+                                "level": effective,
+                                "cool_s": serious_cool_s,
+                                "pauses_1h": len(serious_pause_times),
+                            },
+                        )
+                        signal_pg(pgid, signal.SIGSTOP)
+                        cooling = True
+                        cool_until = now + serious_cool_s
+                        job_state = "paused_thermal"
+                        write_live_status(state=job_state, pid=pgid, thermal_level=effective)
                 else:
-                    if thermal_streak and not cooling:
-                        thermal_streak = 0
+                    # nominal / fair: do nothing (was the false-pause bug)
+                    if job_state == "paused_thermal" and not cooling:
+                        job_state = "running"
+                        write_live_status(state=job_state, pid=pgid, thermal_level=effective)
 
             time.sleep(poll)
     except KeyboardInterrupt:
