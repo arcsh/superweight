@@ -13,3 +13,78 @@
 2026-12-16T14:34:31Z	action=DONE	reason=exit	rc=0	label=p0a_eval
 2026-12-16T14:34:31.258421+00:00	action=START	reason=start	pid=83765	label=p0b_optiq_mixed	estimate_s=7200.0	therm_min=1
 2026-12-16T14:36:56.530436+00:00	action=START	reason=start	pid=84795	label=p0b_mixed	estimate_s=14400.0	therm_min=1
+2026-12-16T14:48:56.597439+00:00	action=START	reason=start	pid=86441	label=t_mem	estimate_s=120.0	therm_min=1	avail_min_gb=7.25811767578125
+2026-12-16T14:50:05.984984+00:00	action=DONE	reason=exit	rc=0	elapsed_s=69.4
+2026-12-16T14:50:06.146224+00:00	action=START	reason=start	pid=86686	label=t_pg	estimate_s=3.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:50:15.885585+00:00	action=SIGTERM	reason=wall_time>3x_estimate	pgid=86686
+2026-12-16T14:50:17.951656+00:00	action=SIGKILL	reason=wall_time>3x_estimate	pgid=86686
+2026-12-16T14:50:20.033573+00:00	action=PG_NOT_EMPTY	reason=wall_time>3x_estimate	pgid=86686	pids=86686
+2026-12-16T14:50:21.214860+00:00	action=START	reason=start	pid=86763	label=t_wall	estimate_s=6.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:50:39.841086+00:00	action=SIGTERM	reason=wall_time>3x_estimate	pgid=86763
+2026-12-16T14:50:40.923194+00:00	action=SIGKILL	reason=wall_time>3x_estimate	pgid=86763
+2026-12-16T14:50:41.034029+00:00	action=START	reason=start	pid=86863	label=t_deadman	estimate_s=600.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:51:06.545238+00:00	action=START	reason=start	pid=86914	label=t_therm	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:51:09.827360+00:00	action=SIGSTOP_cool_10min	reason=thermal	streak=1
+2026-12-16T14:51:14.174201+00:00	action=SIGCONT	reason=thermal_cool_done	streak=1
+2026-12-16T14:51:53.369147+00:00	action=DONE	reason=exit	rc=0	elapsed_s=46.8
+2026-12-16T14:51:53.467277+00:00	action=START	reason=start	pid=87138	label=t_power	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:51:53.468043+00:00	action=SIGSTOP	reason=on_battery	pgid=87138
+2026-12-16T14:51:57.781004+00:00	action=SIGCONT	reason=ac_restored	pgid=87138
+2026-12-16T14:52:31.024812+00:00	action=DONE	reason=exit	rc=0	elapsed_s=37.6
+2026-12-16T14:52:31.252583+00:00	action=START	reason=start	pid=87359	label=t_mlx	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:52:33.356314+00:00	action=DONE	reason=exit	rc=1	elapsed_s=2.1
+2026-12-16T14:52:33.438728+00:00	action=START	reason=start	pid=87372	label=t_lock_hold	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:52:36.527129+00:00	action=REFUSE	reason=job_lock_held	holder_pid=87368
+2026-12-16T14:54:49.500321+00:00	action=START	reason=start	pid=87685	label=t_mem	estimate_s=120.0	therm_min=1	avail_min_gb=9.013092041015625
+2026-12-16T14:55:54.590460+00:00	action=DONE	reason=exit	rc=0	elapsed_s=65.1
+2026-12-16T14:55:54.712788+00:00	action=START	reason=start	pid=88058	label=t_pg	estimate_s=3.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:56:04.708806+00:00	action=SIGTERM	reason=wall_time>3x_estimate	pgid=88058
+2026-12-16T14:56:06.791182+00:00	action=SIGKILL	reason=wall_time>3x_estimate	pgid=88058
+2026-12-16T14:56:08.251218+00:00	action=PG_EMPTY	reason=wall_time>3x_estimate	pgid=88058
+2026-12-16T14:56:09.424717+00:00	action=START	reason=start	pid=88116	label=t_wall	estimate_s=6.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:56:28.271441+00:00	action=SIGTERM	reason=wall_time>3x_estimate	pgid=88116
+2026-12-16T14:56:29.279951+00:00	action=SIGKILL	reason=wall_time>3x_estimate	pgid=88116
+2026-12-16T14:56:29.372027+00:00	action=START	reason=start	pid=88220	label=t_deadman	estimate_s=600.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:56:54.838191+00:00	action=START	reason=start	pid=88274	label=t_therm	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:56:58.132445+00:00	action=SIGSTOP_cool_10min	reason=thermal	streak=1
+2026-12-16T14:57:02.469016+00:00	action=SIGCONT	reason=thermal_cool_done	streak=1
+2026-12-16T14:57:41.872834+00:00	action=DONE	reason=exit	rc=0	elapsed_s=47.0
+2026-12-16T14:57:42.051356+00:00	action=START	reason=start	pid=88487	label=t_power	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:57:42.052168+00:00	action=SIGSTOP	reason=on_battery	pgid=88487
+2026-12-16T14:57:46.346400+00:00	action=SIGCONT	reason=ac_restored	pgid=88487
+2026-12-16T14:58:18.423175+00:00	action=DONE	reason=exit	rc=0	elapsed_s=36.4
+2026-12-16T14:58:18.640281+00:00	action=START	reason=start	pid=88714	label=t_mlx	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:58:20.710599+00:00	action=DONE	reason=exit	rc=0	elapsed_s=2.1
+2026-12-16T14:58:20.788048+00:00	action=START	reason=start	pid=88727	label=t_lock_hold	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:58:23.862355+00:00	action=REFUSE	reason=job_lock_held	holder_pid=88723
+2026-12-16T14:59:00.753414+00:00	action=START	reason=start	pid=88868	label=t_mem	estimate_s=120.0	therm_min=1	avail_min_gb=8.6593017578125
+2026-12-16T14:59:06.288785+00:00	action=SIGTERM	reason=low_mem_or_critical	pgid=88868
+2026-12-16T14:59:08.350765+00:00	action=SIGKILL	reason=low_mem_or_critical	pgid=88868
+2026-12-16T14:59:13.949902+00:00	action=START	reason=start	pid=88962	label=t_mem2	estimate_s=120.0	therm_min=1	avail_min_gb=8.576492309570312
+2026-12-16T14:59:19.534241+00:00	action=SIGTERM	reason=low_mem_or_critical	pgid=88962
+2026-12-16T14:59:21.616170+00:00	action=SIGKILL	reason=low_mem_or_critical	pgid=88962
+2026-12-16T14:59:32.366655+00:00	action=START	reason=start	pid=89069	label=t_mem	estimate_s=120.0	therm_min=1	avail_min_gb=8.644393920898438
+2026-12-16T14:59:37.870125+00:00	action=SIGTERM	reason=low_mem_or_critical	pgid=89069
+2026-12-16T14:59:39.950756+00:00	action=SIGKILL	reason=low_mem_or_critical	pgid=89069
+2026-12-16T14:59:41.417692+00:00	action=PG_EMPTY	reason=low_mem_or_critical	pgid=89069
+2026-12-16T14:59:41.528791+00:00	action=START	reason=start	pid=89127	label=t_pg	estimate_s=3.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T14:59:51.530062+00:00	action=SIGTERM	reason=wall_time>3x_estimate	pgid=89127
+2026-12-16T14:59:53.553910+00:00	action=SIGKILL	reason=wall_time>3x_estimate	pgid=89127
+2026-12-16T14:59:54.996052+00:00	action=PG_EMPTY	reason=wall_time>3x_estimate	pgid=89127
+2026-12-16T14:59:56.174769+00:00	action=START	reason=start	pid=89194	label=t_wall	estimate_s=6.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T15:00:15.040988+00:00	action=SIGTERM	reason=wall_time>3x_estimate	pgid=89194
+2026-12-16T15:00:16.062076+00:00	action=SIGKILL	reason=wall_time>3x_estimate	pgid=89194
+2026-12-16T15:00:17.525202+00:00	action=PG_EMPTY	reason=wall_time>3x_estimate	pgid=89194
+2026-12-16T15:00:17.597443+00:00	action=START	reason=start	pid=89291	label=t_deadman	estimate_s=600.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T15:00:43.089434+00:00	action=START	reason=start	pid=89342	label=t_therm	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T15:00:46.345053+00:00	action=SIGSTOP_cool_10min	reason=thermal	streak=1
+2026-12-16T15:00:50.734295+00:00	action=SIGCONT	reason=thermal_cool_done	streak=1
+2026-12-16T15:01:30.018427+00:00	action=DONE	reason=exit	rc=0	elapsed_s=46.9
+2026-12-16T15:01:30.228634+00:00	action=START	reason=start	pid=89589	label=t_power	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T15:01:30.229243+00:00	action=SIGSTOP	reason=on_battery	pgid=89589
+2026-12-16T15:01:34.606027+00:00	action=SIGCONT	reason=ac_restored	pgid=89589
+2026-12-16T15:02:06.711781+00:00	action=DONE	reason=exit	rc=0	elapsed_s=36.5
+2026-12-16T15:02:06.871664+00:00	action=START	reason=start	pid=89842	label=t_mlx	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T15:02:08.976585+00:00	action=DONE	reason=exit	rc=0	elapsed_s=2.1
+2026-12-16T15:02:09.058386+00:00	action=START	reason=start	pid=89854	label=t_lock_hold	estimate_s=120.0	therm_min=1	avail_min_gb=3.0
+2026-12-16T15:02:12.145749+00:00	action=REFUSE	reason=job_lock_held	holder_pid=89850

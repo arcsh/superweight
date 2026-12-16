@@ -43,3 +43,8 @@ results/_baseline_logits_fp16/
 # Local experiment tee logs
 results/*_run.log
 results/phase8_stats_sanity.json
+watchdog/_t_*.py
+watchdog/_fake_*
+watchdog/heartbeat
+watchdog/job.lock
+watchdog/last_pgid
