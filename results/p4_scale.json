@@ -1,5 +1,5 @@
 {
-  "git_commit": "69061930ec55f3a1d233be73ab549c2d09286ce4",
+  "git_commit": "3d519c3026c38b615f85eaf47dbdfb814273b7e2",
   "models": {
     "qwen3-4b": {
       "model_id": "Qwen/Qwen3-4B-Base",
@@ -282,7 +282,7 @@
       }
     },
     "llama32-3b": {
-      "error": "GatedRepoError('401 Client Error. (Request ID: Root=1-6b22d775-0c6d9bc95ecbc2dc78f7bfb4;cc1498fe-b864-4f50-b4f6-90316d1878d9)\\n\\nCannot access gated repo for url https://huggingface.co/meta-llama/Llama-3.2-3B/resolve/13afe5124825b4f3751f836b40dafda64c1ed062/generation_config.json.\\nAccess to model meta-llama/Llama-3.2-3B is restricted. You must have access to it and be authenticated to access it. Please log in.')",
+      "error": "GatedRepoError('401 Client Error. (Request ID: Root=1-6b22d781-46dde7e55ab336c0591e6427;caf3f5bc-3091-4d0c-b79f-f6d6ca761cbc)\\n\\nCannot access gated repo for url https://huggingface.co/meta-llama/Llama-3.2-3B/resolve/13afe5124825b4f3751f836b40dafda64c1ed062/generation_config.json.\\nAccess to model meta-llama/Llama-3.2-3B is restricted. You must have access to it and be authenticated to access it. Please log in.')",
       "tag": "llama32-3b"
     }
   }
