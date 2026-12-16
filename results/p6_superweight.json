@@ -1,0 +1,50 @@
+{
+  "git_commit": "0accfcff8d5c6d3673731b041516fbfdc524cb29",
+  "sw_coords": [
+    [
+      2,
+      1793,
+      1821
+    ]
+  ],
+  "sw_module": "layers.2.mlp.down_proj",
+  "allocators": {
+    "p0a_knapsack_c4": {
+      "bits_sw": 8,
+      "alloc_keys_sample": [
+        "layers.9.self_attn.v_proj",
+        "layers.9.self_attn.q_proj",
+        "layers.9.self_attn.o_proj",
+        "layers.9.self_attn.k_proj",
+        "layers.9.mlp.up_proj"
+      ]
+    },
+    "phase3:2.5": {
+      "bits_sw": 2
+    },
+    "phase3:3.0": {
+      "bits_sw": 4
+    },
+    "phase3:3.5": {
+      "bits_sw": 4
+    },
+    "phase3:4.0": {
+      "bits_sw": 4
+    },
+    "phase3:4.5": {
+      "bits_sw": 8
+    },
+    "phase3:5.0": {
+      "bits_sw": 8
+    },
+    "phase3:6.0": {
+      "bits_sw": 8
+    }
+  },
+  "hypothesis": "SW module gets \u22654 bits in KL-knapsack; sparse fp16 SW restore helps uniform 3/4-bit.",
+  "sw_local_recon_mse": {
+    "3": 0.0001101667367038317,
+    "4": 2.6963523851009086e-05,
+    "8": 7.885660124884453e-08
+  }
+}

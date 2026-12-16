@@ -97,3 +97,6 @@ avail_GB=11.06
 Note: No thermal warning level has been recorded
 Note: No performance warning level has been recorded
 Note: No CPU power status has been recorded
+
+### queue 2026-12-16T15:40:22Z
+- **p1_sweep**: rc=-15 ok=False elapsed_min=4.5
