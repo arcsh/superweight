@@ -100,3 +100,13 @@ Note: No CPU power status has been recorded
 
 ### queue 2026-12-16T15:40:22Z
 - **p1_sweep**: rc=-15 ok=False elapsed_min=4.5
+
+### queue 2026-12-16T16:14:52Z
+- queue pass complete
+soak_restart 2026-12-16T16:14:55Z rows=     763
+
+### queue 2026-12-16T16:15:04Z
+- queue pass complete
+
+### queue 2026-12-16T16:32:18Z
+- **p1_sweep**: rc=0 ok=True elapsed_min=16.8 attempt=1

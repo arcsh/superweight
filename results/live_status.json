@@ -1,0 +1,10 @@
+{
+  "job": "p1_sweep",
+  "rows_done": 1960,
+  "rows_total": 1960,
+  "last_progress_utc": "2026-12-16T16:32:08Z",
+  "state": "done",
+  "pid": 6855,
+  "guard_pid": 6851,
+  "updated_utc": "2026-12-16T16:32:18.232636+00:00"
+}
