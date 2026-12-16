@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-16T18:57:48.408832+00:00",
+  "git_commit": "79abb1f9c26650fa3704b960b994cb8a595dae43",
+  "numbers": {
+    "p0a_exists": {
+      "value": true,
+      "source": "results/p0a_multidomain_eval.json"
+    },
+    "p1_tag": {
+      "value": "p1_c4_8x512",
+      "source": "results/p1_fake_vs_genuine_corr.json"
+    },
+    "p1_spearman_b3": {
+      "value": 0.7746384145223885,
+      "source": "results/p1_fake_vs_genuine_corr.json"
+    },
+    "p1_spearman_b4": {
+      "value": 0.41366016144841383,
+      "source": "results/p1_fake_vs_genuine_corr.json"
+    },
+    "p1_spearman_b5": {
+      "value": 0.34876363665341187,
+      "source": "results/p1_fake_vs_genuine_corr.json"
+    },
+    "p1_spearman_b6": {
+      "value": 0.18773438309333887,
+      "source": "results/p1_fake_vs_genuine_corr.json"
+    },
+    "p1_spearman_b8": {
+      "value": 0.3543131270469922,
+      "source": "results/p1_fake_vs_genuine_corr.json"
+    },
+    "p1_eval_domains": {
+      "value": [
+        "wikitext2_test",
+        "c4_heldout",
+        "code_humaneval_mbpp"
+      ],
+      "source": "results/p1_eval.json"
+    },
+    "ours_wins_matched": {
+      "value": true,
+      "source": "results/p0b_gate.json"
+    },
+    "framing": {
+      "value": "method+analysis (kernel-faithful allocation)",
+      "source": "results/p0b_gate.json"
+    },
+    "p1_sweep_rows": {
+      "value": 1960,
+      "source": "results/p1_sensitivity_p1_c4_8x512.jsonl"
+    }
+  }
+}

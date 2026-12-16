@@ -1,11 +1,11 @@
 {
-  "job": "p2_relin",
+  "job": "paper_assets",
   "rows_done": null,
   "rows_total": null,
   "last_progress_utc": "2026-12-16T16:32:08Z",
-  "state": "running",
-  "pid": 29809,
-  "guard_pid": 29805,
-  "updated_utc": "2026-12-16T18:53:21.854441+00:00",
+  "state": "done",
+  "pid": 30981,
+  "guard_pid": 30977,
+  "updated_utc": "2026-12-16T18:57:58.388256+00:00",
   "thermal_level": 1
 }
