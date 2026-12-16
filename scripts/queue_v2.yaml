@@ -18,7 +18,7 @@ jobs:
     est_minutes: 30
     cap_minutes: 90
     depends_on: [e0_setup]
-    command: [".venv/bin/python", "scripts/e1_mechanism.py"]
+    command: [".venv/bin/python", "scripts/e1_mechanism.py", "--mem-tier", "1"]
     outputs: ["results/e1_mechanism.json"]
     required_keys: ["spearman_by_bit"]
     cooldown_s: 60

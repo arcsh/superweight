@@ -205,11 +205,19 @@ def preflight_disk_ram() -> None:
     try:
         from watchdog.guard import avail_ram_bytes
 
-        deadline = time.time() + 600
+        need = float(os.environ.get("QUEUE_PREFLIGHT_RAM_GB", "8"))
+        wait_s = float(os.environ.get("QUEUE_PREFLIGHT_RAM_WAIT_S", "600"))
+        deadline = time.time() + wait_s
         while time.time() < deadline:
-            if avail_ram_bytes() >= 8 * (1024**3):
+            avail = avail_ram_bytes()
+            if avail >= need * (1024**3):
                 return
+            print(
+                f"[queue] preflight: avail_RAM={avail/1024**3:.1f}GB < {need}GB; waiting",
+                flush=True,
+            )
             time.sleep(15)
+        print("[queue] preflight: RAM still low; starting anyway (guard active)", flush=True)
     except Exception:
         return
 
@@ -588,33 +596,31 @@ def main() -> int:
         if st_prev.get("status") == "failed" and last_rc in (126, 127):
             mem_tier = next_mem_tier(mem_tier, int(last_rc))
 
-        # attempt loop: 1 immediate, 2 immediate (mem bump), 3 after 15min cool → SKIPPED
-        for round_i in range(3):
-            if attempts >= 3:
-                break
-            if round_i == 2 or (attempts == 2 and st_prev.get("status") == "failed"):
-                print(f"[queue] COOLDOWN 15min before attempt {attempts+1} {jid}", flush=True)
-                time.sleep(900)
+        print(f"[queue] SCHEDULE {jid} attempts={attempts} mem_tier={mem_tier}", flush=True)
 
-            rc = run_job(job, state, mem_tier=mem_tier)
-            attempts = int(state["jobs"][jid].get("attempts") or attempts)
-            if rc == 0 and outputs_valid(job):
-                break
+        # attempt 1 → 2 (mem bump if 126/127) → 3 after 15min cool → SKIPPED
+        rc = run_job(job, state, mem_tier=mem_tier)
+        if not (rc == 0 and outputs_valid(job)):
             if state["jobs"][jid].get("invalid_output"):
-                # one validation retry then SKIPPED
-                if round_i == 0:
-                    print(f"[queue] RETRY after invalid_output {jid}", flush=True)
-                    continue
-                mark_skipped(state, jid, "invalid output")
-                break
-            if rc in (126, 127):
-                mem_tier = next_mem_tier(mem_tier, rc)
-                print(f"[queue] mem step-down → tier {mem_tier} for {jid}", flush=True)
-            st_prev = state["jobs"][jid]
-            if attempts >= 3 or round_i == 2:
-                if not outputs_valid(job):
-                    mark_skipped(state, jid, f"failed after {attempts} attempts rc={rc}")
-                break
+                print(f"[queue] RETRY after invalid_output {jid}", flush=True)
+                rc = run_job(job, state, mem_tier=mem_tier)
+                if not (rc == 0 and outputs_valid(job)):
+                    mark_skipped(state, jid, "invalid output")
+            else:
+                if rc in (126, 127):
+                    mem_tier = next_mem_tier(mem_tier, rc)
+                    print(f"[queue] mem step-down → tier {mem_tier} for {jid}", flush=True)
+                print(f"[queue] RETRY {jid}", flush=True)
+                rc = run_job(job, state, mem_tier=mem_tier)
+                if not (rc == 0 and outputs_valid(job)):
+                    if rc in (126, 127):
+                        mem_tier = next_mem_tier(mem_tier, rc)
+                    print(f"[queue] COOLDOWN 15min before 3rd attempt {jid}", flush=True)
+                    time.sleep(900)
+                    rc = run_job(job, state, mem_tier=mem_tier)
+                    att = int(state["jobs"][jid].get("attempts") or 3)
+                    if not (rc == 0 and outputs_valid(job)):
+                        mark_skipped(state, jid, f"failed after {att} attempts rc={rc}")
 
         cool = float(job.get("cooldown_s") or 60)
         time.sleep(min(cool, 120))

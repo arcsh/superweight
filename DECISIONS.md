@@ -144,3 +144,12 @@ RELAUNCH 2026-12-16T16:50:56Z → 2026-12-17T08:50:56Z
 - K_HOURS=14 from supervisor launch (end Phase 2).
 - Queue file: scripts/queue_v2.yaml
 - Defects tracked in DRAFT_AUDIT.md (D1–D7).
+
+
+### Overnight launch
+- Launch: 2026-12-16T19:35:27Z
+- Deadline: 2026-12-17T09:35:27Z
+- K_HOURS=14
+- QUEUE_YAML=scripts/queue_v2.yaml
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
