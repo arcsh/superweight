@@ -83,15 +83,49 @@ def perplexity_and_kl_vs_baseline(
     return ppl, float(np.mean(kls)) if kls else 0.0
 
 
-def cache_baseline_logits(model, tokens: mx.array, batch_size: int = 1) -> list:
-    out = []
+def cache_baseline_logits(
+    model,
+    tokens: mx.array,
+    batch_size: int = 1,
+    *,
+    disk_path: "str | None" = None,
+) -> list:
+    """Compute (or load) reference logits. If disk_path exists with matching shape, load it."""
+    from pathlib import Path
+
     n = int(tokens.shape[0])
+    tlen = int(tokens.shape[1]) if tokens.ndim > 1 else 0
+    path = Path(disk_path) if disk_path else None
+    if path is not None and path.exists():
+        try:
+            arr = np.load(path, allow_pickle=False)
+            # expect object array of per-seq logits or stacked [N, T-1, V]
+            if isinstance(arr, np.ndarray) and arr.dtype == object and len(arr) == n:
+                return [mx.array(a) for a in arr]
+            if isinstance(arr, np.ndarray) and arr.ndim == 3 and arr.shape[0] == n:
+                return [mx.array(arr[i]) for i in range(n)]
+            print(f"metrics: logits cache shape mismatch at {path}; recomputing", flush=True)
+        except Exception as e:
+            print(f"metrics: logits cache load failed ({e}); recomputing", flush=True)
+
+    out = []
     for i in range(0, n, batch_size):
         batch = tokens[i : i + batch_size]
         _, logits = next_token_nll(model, batch)
         mx.eval(logits)
-        # keep as mx array (fp16) — for large eval this is heavy; caller may use smaller set
         out.append(logits)
+
+    if path is not None:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # store as object array of float16 numpy
+            objs = np.empty(len(out), dtype=object)
+            for i, lg in enumerate(out):
+                objs[i] = np.array(lg.astype(mx.float16), dtype=np.float16)
+            np.save(path, objs, allow_pickle=True)
+            print(f"metrics: wrote logits cache {path} n={n} t={tlen}", flush=True)
+        except Exception as e:
+            print(f"metrics: logits cache save failed: {e}", flush=True)
     return out
 
 

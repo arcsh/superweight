@@ -74,7 +74,7 @@ def _guard_alive() -> bool:
         return False
 
 
-def _deadman(heartbeat_path: Path, max_age_s: float = 60.0, poll_s: float = 15.0) -> None:
+def _deadman(heartbeat_path: Path, max_age_s: float = 300.0, poll_s: float = 15.0) -> None:
     while True:
         time.sleep(poll_s)
         try:
@@ -85,20 +85,29 @@ def _deadman(heartbeat_path: Path, max_age_s: float = 60.0, poll_s: float = 15.0
                 age = time.time() - ts
         except Exception:
             age = max_age_s + 1
-        # If heartbeat stale but guard process still alive, keep going (slow poll / App Nap).
-        if age > max_age_s and not _guard_alive():
+        if age <= max_age_s:
+            continue
+        # Stale heartbeat alone is not fatal if the guard process is still alive.
+        if _guard_alive():
             print(
-                f"safety: dead-man: heartbeat age {age:.1f}s > {max_age_s}s and GUARD_PID dead; "
-                f"flushing + exit 3",
+                f"safety: warning: heartbeat age {age:.1f}s > {max_age_s}s but GUARD_PID alive; "
+                f"continuing",
                 file=sys.stderr,
                 flush=True,
             )
-            for fn in list(_FLUSH_HOOKS):
-                try:
-                    fn()
-                except Exception as e:
-                    print(f"safety: flush hook error: {e}", file=sys.stderr)
-            os._exit(3)
+            continue
+        print(
+            f"safety: dead-man: heartbeat age {age:.1f}s > {max_age_s}s and GUARD_PID dead; "
+            f"flushing + exit 3",
+            file=sys.stderr,
+            flush=True,
+        )
+        for fn in list(_FLUSH_HOOKS):
+            try:
+                fn()
+            except Exception as e:
+                print(f"safety: flush hook error: {e}", file=sys.stderr)
+        os._exit(3)
 
 
 def init_safety(*, light: bool = False) -> None:
@@ -129,7 +138,7 @@ def init_safety(*, light: bool = False) -> None:
     if not hb:
         # default path next to guard
         hb = str(Path(__file__).resolve().parents[1] / "watchdog" / "heartbeat")
-    max_age = float(os.environ.get("SAFETY_HEARTBEAT_MAX_AGE_S", "60"))
+    max_age = float(os.environ.get("SAFETY_HEARTBEAT_MAX_AGE_S", "300"))
     poll = float(os.environ.get("SAFETY_HEARTBEAT_POLL_S", "15"))
     t = threading.Thread(
         target=_deadman,
