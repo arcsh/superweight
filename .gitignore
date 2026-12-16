@@ -31,3 +31,10 @@ data/*.txt
 .env.*
 !.env.example
 agent-tools/
+
+# Watchdog run artifacts
+watchdog/runs/
+
+# Local quantized checkpoints + spilled baseline logits (huge)
+checkpoints/
+results/_baseline_logits_fp16/

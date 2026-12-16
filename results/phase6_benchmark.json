@@ -1,0 +1,719 @@
+{
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "seed": 42,
+  "eval": {
+    "n": 32,
+    "seq_len": 1024,
+    "seed": 43
+  },
+  "throughput_config": {
+    "prompt_tokens": 512,
+    "generation_tokens": 128,
+    "trials": 5,
+    "warmup": 1
+  },
+  "baseline_fp16": {
+    "ppl": 9.777253838685581,
+    "load": {
+      "load_seconds": 0.7430169589351863,
+      "rss_before_gb": 0.274481152,
+      "rss_after_gb": 3.879337984,
+      "rss_delta_gb": 3.6048568320000003,
+      "mlx_peak_during_load_gb": 3.44114996
+    },
+    "logits_dir": "/Users/arcsh/super-weight/results/_baseline_logits_fp16",
+    "note": "bf16/fp16 weights via mlx-lm load; KL reference logits spilled to disk"
+  },
+  "methods": {
+    "uniform_int4": {
+      "tag": "uniform_int4",
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-uniform-int4",
+      "checkpoint_bytes": 979676996,
+      "checkpoint_mb": 979.676996,
+      "load": {
+        "load_seconds": 0.3516355419997126,
+        "rss_before_gb": 1.649065984,
+        "rss_after_gb": 1.93560576,
+        "rss_delta_gb": 0.28653977600000013,
+        "mlx_peak_during_load_gb": 0.968149
+      },
+      "storage_verify": {
+        "n_quantized_linear": 196,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "4": 197
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.27.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              6144,
+              256
+            ],
+            "scales_shape": [
+              6144,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              2048,
+              768
+            ],
+            "scales_shape": [
+              2048,
+              96
+            ]
+          },
+          {
+            "name": "model.layers.27.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              6144,
+              256
+            ],
+            "scales_shape": [
+              6144,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              2048,
+              256
+            ],
+            "scales_shape": [
+              2048,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 4,
+            "group_size": 64,
+            "weight_shape": [
+              1024,
+              256
+            ],
+            "scales_shape": [
+              1024,
+              32
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "ppl": 12.212301858649017,
+        "kl": 0.22765811067074537,
+        "eval_n": 32,
+        "eval_seq_len": 1024,
+        "seconds": 8.565582541981712,
+        "rss_during_gb": 4.2041344,
+        "rss_delta_from_load_gb": 2.26852864,
+        "mlx_peak_gb": 4.077090812
+      },
+      "throughput": {
+        "prompt_tokens": 512,
+        "generation_tokens": 128,
+        "warmup": 1,
+        "trials": 5,
+        "prefill_tps": {
+          "median": 6430.7806095281485,
+          "mad": 43.74383874191426,
+          "n": 5,
+          "values": [
+            6374.802874356912,
+            6474.524448270063,
+            6577.760520426669,
+            6393.2870473510875,
+            6430.7806095281485
+          ]
+        },
+        "decode_tps": {
+          "median": 218.9209561503545,
+          "mad": 0.6548567456864021,
+          "n": 5,
+          "values": [
+            217.37152273716026,
+            216.50397412953458,
+            218.9209561503545,
+            219.5758128960409,
+            219.45689696382908
+          ]
+        },
+        "ttft_s": {
+          "median": 0.0799557501450181,
+          "mad": 0.0005265830550342798,
+          "n": 5,
+          "values": [
+            0.08069020905531943,
+            0.07942916708998382,
+            0.07812749990262091,
+            0.08044483396224678,
+            0.0799557501450181
+          ]
+        },
+        "peak_memory_gb": {
+          "median": 1.657065728,
+          "mad": 0.0,
+          "n": 5,
+          "values": [
+            1.657065728,
+            1.657065728,
+            1.706348824,
+            1.657065728,
+            1.657065728
+          ]
+        },
+        "wall_s": {
+          "median": 0.6677921670489013,
+          "mad": 0.0005761671345680952,
+          "n": 5,
+          "values": [
+            0.6739771252032369,
+            0.6750397090800107,
+            0.6672159999143332,
+            0.6677921670489013,
+            0.6676703749690205
+          ]
+        },
+        "runs": [
+          {
+            "ttft_s": 0.08069020905531943,
+            "prompt_tps": 6374.802874356912,
+            "generation_tps": 217.37152273716026,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.657065728,
+            "wall_s": 0.6739771252032369
+          },
+          {
+            "ttft_s": 0.07942916708998382,
+            "prompt_tps": 6474.524448270063,
+            "generation_tps": 216.50397412953458,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.657065728,
+            "wall_s": 0.6750397090800107
+          },
+          {
+            "ttft_s": 0.07812749990262091,
+            "prompt_tps": 6577.760520426669,
+            "generation_tps": 218.9209561503545,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.706348824,
+            "wall_s": 0.6672159999143332
+          },
+          {
+            "ttft_s": 0.08044483396224678,
+            "prompt_tps": 6393.2870473510875,
+            "generation_tps": 219.5758128960409,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.657065728,
+            "wall_s": 0.6677921670489013
+          },
+          {
+            "ttft_s": 0.0799557501450181,
+            "prompt_tps": 6430.7806095281485,
+            "generation_tps": 219.45689696382908,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.657065728,
+            "wall_s": 0.6676703749690205
+          }
+        ]
+      }
+    },
+    "knapsack_4_5": {
+      "tag": "knapsack_4_5",
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-knapsack-4.5",
+      "checkpoint_bytes": 979422930,
+      "checkpoint_mb": 979.42293,
+      "load": {
+        "load_seconds": 0.31221487489528954,
+        "rss_before_gb": 2.30424576,
+        "rss_after_gb": 2.420539392,
+        "rss_delta_gb": 0.11629363199999965,
+        "mlx_peak_during_load_gb": 0.967886856
+      },
+      "storage_verify": {
+        "n_quantized_linear": 196,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "8": 20,
+          "3": 46,
+          "4": 131
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.27.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              6144,
+              512
+            ],
+            "scales_shape": [
+              6144,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              2048,
+              1536
+            ],
+            "scales_shape": [
+              2048,
+              96
+            ]
+          },
+          {
+            "name": "model.layers.27.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              6144,
+              512
+            ],
+            "scales_shape": [
+              6144,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2048,
+              192
+            ],
+            "scales_shape": [
+              2048,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 8,
+            "group_size": 64,
+            "weight_shape": [
+              1024,
+              512
+            ],
+            "scales_shape": [
+              1024,
+              32
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "ppl": 11.792898829459196,
+        "kl": 0.20217043720185757,
+        "eval_n": 32,
+        "eval_seq_len": 1024,
+        "seconds": 8.81128308409825,
+        "rss_during_gb": 4.239556608,
+        "rss_delta_from_load_gb": 1.8190172160000002,
+        "mlx_peak_gb": 4.076828668
+      },
+      "throughput": {
+        "prompt_tokens": 512,
+        "generation_tokens": 128,
+        "warmup": 1,
+        "trials": 5,
+        "prefill_tps": {
+          "median": 6274.750115718551,
+          "mad": 38.229404736002834,
+          "n": 5,
+          "values": [
+            6154.974315351087,
+            6499.668343231341,
+            6312.9795204545535,
+            6257.434749246085,
+            6274.750115718551
+          ]
+        },
+        "decode_tps": {
+          "median": 216.70522141441992,
+          "mad": 0.15623711722557232,
+          "n": 5,
+          "values": [
+            214.40143948575235,
+            216.6161356527365,
+            216.90102366490842,
+            216.8614585316455,
+            216.70522141441992
+          ]
+        },
+        "ttft_s": {
+          "median": 0.0819788749795407,
+          "mad": 0.0005275839939713478,
+          "n": 5,
+          "values": [
+            0.08364237495698035,
+            0.07907387497834861,
+            0.08145129098556936,
+            0.08219408290460706,
+            0.0819788749795407
+          ]
+        },
+        "peak_memory_gb": {
+          "median": 1.656803584,
+          "mad": 0.0,
+          "n": 5,
+          "values": [
+            1.656803584,
+            1.667289368,
+            1.656803584,
+            1.656803584,
+            1.656803584
+          ]
+        },
+        "wall_s": {
+          "median": 0.676860790932551,
+          "mad": 0.0007845829240977764,
+          "n": 5,
+          "values": [
+            0.6851182079408318,
+            0.6744722907897085,
+            0.6760762080084532,
+            0.676860790932551,
+            0.6771138338372111
+          ]
+        },
+        "runs": [
+          {
+            "ttft_s": 0.08364237495698035,
+            "prompt_tps": 6154.974315351087,
+            "generation_tps": 214.40143948575235,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.656803584,
+            "wall_s": 0.6851182079408318
+          },
+          {
+            "ttft_s": 0.07907387497834861,
+            "prompt_tps": 6499.668343231341,
+            "generation_tps": 216.6161356527365,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.667289368,
+            "wall_s": 0.6744722907897085
+          },
+          {
+            "ttft_s": 0.08145129098556936,
+            "prompt_tps": 6312.9795204545535,
+            "generation_tps": 216.90102366490842,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.656803584,
+            "wall_s": 0.6760762080084532
+          },
+          {
+            "ttft_s": 0.08219408290460706,
+            "prompt_tps": 6257.434749246085,
+            "generation_tps": 216.8614585316455,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.656803584,
+            "wall_s": 0.676860790932551
+          },
+          {
+            "ttft_s": 0.0819788749795407,
+            "prompt_tps": 6274.750115718551,
+            "generation_tps": 216.70522141441992,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.656803584,
+            "wall_s": 0.6771138338372111
+          }
+        ]
+      }
+    },
+    "uniform_int3": {
+      "tag": "uniform_int3",
+      "path": "/Users/arcsh/super-weight/checkpoints/qwen3-1.7b-uniform-int3",
+      "checkpoint_bytes": 764620613,
+      "checkpoint_mb": 764.620613,
+      "load": {
+        "load_seconds": 0.2932941671460867,
+        "rss_before_gb": 2.31661568,
+        "rss_after_gb": 2.226487296,
+        "rss_delta_gb": -0.09012838399999978,
+        "mlx_peak_during_load_gb": 0.753092616
+      },
+      "storage_verify": {
+        "n_quantized_linear": 196,
+        "n_quantized_embedding": 1,
+        "n_float_linear_remaining": 0,
+        "bits_histogram": {
+          "3": 197
+        },
+        "weight_dtypes": [
+          "mlx.core.uint32"
+        ],
+        "packed_uint_weights": true,
+        "samples": [
+          {
+            "name": "model.layers.27.mlp.up_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              6144,
+              192
+            ],
+            "scales_shape": [
+              6144,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.mlp.down_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2048,
+              576
+            ],
+            "scales_shape": [
+              2048,
+              96
+            ]
+          },
+          {
+            "name": "model.layers.27.mlp.gate_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              6144,
+              192
+            ],
+            "scales_shape": [
+              6144,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.self_attn.o_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              2048,
+              192
+            ],
+            "scales_shape": [
+              2048,
+              32
+            ]
+          },
+          {
+            "name": "model.layers.27.self_attn.v_proj",
+            "type": "QuantizedLinear",
+            "dtype": "mlx.core.uint32",
+            "bits": 3,
+            "group_size": 64,
+            "weight_shape": [
+              1024,
+              192
+            ],
+            "scales_shape": [
+              1024,
+              32
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "ppl": 28.431774249849653,
+        "kl": 1.102144155651331,
+        "eval_n": 32,
+        "eval_seq_len": 1024,
+        "seconds": 8.476928874850273,
+        "rss_during_gb": 4.0452096,
+        "rss_delta_from_load_gb": 1.8187223039999996,
+        "mlx_peak_gb": 3.862034428
+      },
+      "throughput": {
+        "prompt_tokens": 512,
+        "generation_tokens": 128,
+        "warmup": 1,
+        "trials": 5,
+        "prefill_tps": {
+          "median": 6257.645079077087,
+          "mad": 43.084990862579616,
+          "n": 5,
+          "values": [
+            6114.783566596466,
+            6260.307118855872,
+            6257.645079077087,
+            6413.732766562517,
+            6214.560088214507
+          ]
+        },
+        "decode_tps": {
+          "median": 250.05531002946105,
+          "mad": 0.07914105448477926,
+          "n": 5,
+          "values": [
+            250.0607652095348,
+            249.93637652695554,
+            249.80351923365745,
+            250.05531002946105,
+            250.13445108394583
+          ]
+        },
+        "ttft_s": {
+          "median": 0.08228029101155698,
+          "mad": 0.0005591670051217079,
+          "n": 5,
+          "values": [
+            0.08426399994641542,
+            0.08218495803885162,
+            0.08228029101155698,
+            0.08022620808333158,
+            0.08283945801667869
+          ]
+        },
+        "peak_memory_gb": {
+          "median": 1.422086392,
+          "mad": 0.0,
+          "n": 5,
+          "values": [
+            1.422086392,
+            1.422086392,
+            1.422086392,
+            1.422086392,
+            1.422086392
+          ]
+        },
+        "wall_s": {
+          "median": 0.5986109999939799,
+          "mad": 0.00025683408603072166,
+          "n": 5,
+          "values": [
+            0.6001894169021398,
+            0.5983541659079492,
+            0.5988280000165105,
+            0.5961710829287767,
+            0.5986109999939799
+          ]
+        },
+        "runs": [
+          {
+            "ttft_s": 0.08426399994641542,
+            "prompt_tps": 6114.783566596466,
+            "generation_tps": 250.0607652095348,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.422086392,
+            "wall_s": 0.6001894169021398
+          },
+          {
+            "ttft_s": 0.08218495803885162,
+            "prompt_tps": 6260.307118855872,
+            "generation_tps": 249.93637652695554,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.422086392,
+            "wall_s": 0.5983541659079492
+          },
+          {
+            "ttft_s": 0.08228029101155698,
+            "prompt_tps": 6257.645079077087,
+            "generation_tps": 249.80351923365745,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.422086392,
+            "wall_s": 0.5988280000165105
+          },
+          {
+            "ttft_s": 0.08022620808333158,
+            "prompt_tps": 6413.732766562517,
+            "generation_tps": 250.05531002946105,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.422086392,
+            "wall_s": 0.5961710829287767
+          },
+          {
+            "ttft_s": 0.08283945801667869,
+            "prompt_tps": 6214.560088214507,
+            "generation_tps": 250.13445108394583,
+            "prompt_tokens": 512,
+            "generation_tokens": 128,
+            "peak_memory_gb": 1.422086392,
+            "wall_s": 0.5986109999939799
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "uniform_int4_ppl": 12.212301858649017,
+    "knapsack_4_5_ppl": 11.792898829459196,
+    "delta_ppl_uniform_minus_knapsack": 0.4194030291898212,
+    "uniform_int4_kl": 0.22765811067074537,
+    "knapsack_4_5_kl": 0.20217043720185757,
+    "uniform_int4_mb": 979.676996,
+    "knapsack_4_5_mb": 979.42293,
+    "uniform_int4_decode_tps_median": 218.9209561503545,
+    "knapsack_4_5_decode_tps_median": 216.70522141441992,
+    "uniform_int4_prefill_tps_median": 6430.7806095281485,
+    "knapsack_4_5_prefill_tps_median": 6274.750115718551
+  }
+}

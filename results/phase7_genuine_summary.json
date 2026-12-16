@@ -1,0 +1,46 @@
+{
+  "figures": [
+    "08_genuine_quality_vs_size.png",
+    "09_genuine_throughput.png",
+    "10_genuine_memory.png"
+  ],
+  "phase6_summary": {
+    "uniform_int4_ppl": 12.212301858649017,
+    "knapsack_4_5_ppl": 11.792898829459196,
+    "delta_ppl_uniform_minus_knapsack": 0.4194030291898212,
+    "uniform_int4_kl": 0.22765811067074537,
+    "knapsack_4_5_kl": 0.20217043720185757,
+    "uniform_int4_mb": 979.676996,
+    "knapsack_4_5_mb": 979.42293,
+    "uniform_int4_decode_tps_median": 218.9209561503545,
+    "knapsack_4_5_decode_tps_median": 216.70522141441992,
+    "uniform_int4_prefill_tps_median": 6430.7806095281485,
+    "knapsack_4_5_prefill_tps_median": 6274.750115718551
+  },
+  "checkpoints": {
+    "uniform_int4": {
+      "mb": 979.675117,
+      "mlx_bpw": 4.500828151065705,
+      "bits_histogram": {
+        "4": 197
+      }
+    },
+    "knapsack_4_5": {
+      "mb": 979.412975,
+      "mlx_bpw": 4.4996092841001545,
+      "bits_histogram": {
+        "8": 20,
+        "3": 46,
+        "4": 131
+      }
+    },
+    "uniform_int3": {
+      "mb": 764.618733,
+      "mlx_bpw": 3.5009001642018536,
+      "bits_histogram": {
+        "3": 197
+      }
+    }
+  },
+  "fake_vs_genuine_note": "Original phase0\u20133 results retained untouched. Genuine numbers are measured, not estimated."
+}
