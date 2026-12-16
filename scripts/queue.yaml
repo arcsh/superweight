@@ -1,20 +1,22 @@
-# Paper-extension compute queue (K=16 full tier)
-# Jobs run in list order (not priority sort). priority is documentation only.
+# Paper-extension compute queue (K=16). Strict list order via `order`.
+# est from Phase3 soak (~1.0 row/s P1) + prior logs. cap = 3× est.
 
 jobs:
   - id: p1_sweep
-    priority: 1
     order: 10
-    est_minutes: 150
+    tier: core
+    est_minutes: 40
+    cap_minutes: 120
     command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "sweep"]
     outputs: ["results/p1_sensitivity_p1_c4_8x512.jsonl"]
-    min_jsonl_lines: 500
-    cooldown_s: 120
+    min_jsonl_lines: 1900
+    cooldown_s: 60
 
   - id: p1_analyze
-    priority: 1
     order: 20
+    tier: core
     est_minutes: 10
+    cap_minutes: 30
     depends_on: [p1_sweep]
     command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "analyze"]
     outputs: ["results/p1_fake_vs_genuine_corr.json"]
@@ -22,97 +24,114 @@ jobs:
     required_values: {tag: "p1_c4_8x512"}
     cooldown_s: 30
 
-  - id: p1_pack
-    priority: 1
+  - id: p1_pack_eval
     order: 30
-    est_minutes: 40
+    tier: core
+    est_minutes: 120
+    cap_minutes: 360
     depends_on: [p1_analyze]
-    command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "pack"]
-    outputs: ["results/p1_knapsack_pack.json"]
-    required_keys: ["budgets"]
-    cooldown_s: 60
-
-  - id: p1_eval
-    priority: 1
-    order: 40
-    est_minutes: 90
-    depends_on: [p1_pack]
-    command: [".venv/bin/python", "scripts/p1_sim_vs_deploy.py", "--stage", "eval", "--n-eval", "64"]
-    outputs: ["results/p1_eval.json"]
-    required_keys: ["domains"]
-    cooldown_s: 120
+    command:
+      - "bash"
+      - "-lc"
+      - ".venv/bin/python scripts/p1_sim_vs_deploy.py --stage pack --budgets 3.5,4.0,4.5 && .venv/bin/python scripts/p1_sim_vs_deploy.py --stage eval --n-eval 64"
+    outputs: ["results/p1_knapsack_pack.json", "results/p1_eval.json"]
+    # required_keys apply to every json — only eval has domains; validate size instead
+    required_keys: []
+    cooldown_s: 90
 
   - id: p0b_dynamic
-    priority: 2
-    order: 50
-    est_minutes: 90
+    order: 40
+    tier: core
+    est_minutes: 60
+    cap_minutes: 180
     command: [".venv/bin/python", "scripts/p0b_baselines.py", "--stage", "dynamic", "--target-bpw", "4.5"]
     outputs: ["results/p0b_dynamic_quant_4.5.json"]
-    cooldown_s: 120
-
-  - id: p0b_ptq
-    priority: 2
-    order: 60
-    est_minutes: 120
-    depends_on: [p0b_dynamic]
-    command: [".venv/bin/python", "scripts/p0b_baselines.py", "--stage", "ptq"]
-    outputs: ["results/p0b_gptq_awq_dwq.json"]
-    cooldown_s: 120
+    cooldown_s: 60
 
   - id: p0b_llamacpp
-    priority: 2
-    order: 70
-    est_minutes: 90
+    order: 50
+    tier: core
+    est_minutes: 60
+    cap_minutes: 180
     command: [".venv/bin/python", "scripts/p0b_baselines.py", "--stage", "llamacpp"]
     outputs: ["results/p0b_llamacpp.json"]
     cooldown_s: 60
 
   - id: p0b_eval
-    priority: 2
-    order: 80
+    order: 60
+    tier: core
     est_minutes: 90
-    depends_on: [p0b_dynamic]
+    cap_minutes: 270
+    depends_on: [p1_pack_eval]
     command: [".venv/bin/python", "scripts/p0b_eval.py", "--n-eval", "64"]
-    outputs: ["results/p0b_eval.json"]
+    outputs: ["results/p0b_eval.json", "results/p0b_gate.json"]
     required_keys: ["gate"]
+    cooldown_s: 90
+
+  - id: p4_qwen4b
+    order: 70
+    tier: scale
+    est_minutes: 150
+    cap_minutes: 450
+    depends_on: [p1_analyze]
+    command: [".venv/bin/python", "scripts/p4_scale.py", "--only", "qwen3-4b"]
+    outputs: ["results/p4_qwen3-4b.json"]
+    required_keys: ["tag"]
     cooldown_s: 120
 
-  - id: p4_scale
-    priority: 3
-    order: 90
-    est_minutes: 180
-    depends_on: [p1_eval]
-    command: [".venv/bin/python", "scripts/p4_scale.py"]
-    outputs: ["results/p4_scale.json"]
-    required_keys: ["models"]
-    cooldown_s: 180
-
-  - id: p2_relin
-    priority: 4
-    order: 100
-    est_minutes: 90
-    depends_on: [p1_pack]
-    command: [".venv/bin/python", "scripts/p2_relin.py", "--budget", "4.0"]
-    outputs: ["results/p2_relin.json"]
-    required_keys: ["additivity_gap"]
+  - id: p4_llama3b
+    order: 80
+    tier: scale
+    est_minutes: 150
+    cap_minutes: 450
+    depends_on: [p1_analyze]
+    command: [".venv/bin/python", "scripts/p4_scale.py", "--only", "llama32-3b"]
+    outputs: ["results/p4_llama32-3b.json"]
+    required_keys: ["tag"]
     cooldown_s: 120
 
   - id: p5_downstream
-    priority: 5
-    order: 110
-    est_minutes: 60
+    order: 90
+    tier: downstream
+    est_minutes: 90
+    cap_minutes: 270
     depends_on: [p0b_eval]
     command: [".venv/bin/python", "scripts/p5_downstream.py"]
     outputs: ["results/p5_downstream.json"]
     required_keys: ["results"]
     cooldown_s: 60
 
-  - id: p6_superweight
-    priority: 6
-    order: 120
-    est_minutes: 30
+  - id: p2_relin
+    order: 100
+    tier: method
+    est_minutes: 90
+    cap_minutes: 270
+    depends_on: [p1_pack_eval]
+    command: [".venv/bin/python", "scripts/p2_relin.py", "--budget", "4.0"]
+    outputs: ["results/p2_relin.json"]
+    required_keys: ["additivity_gap"]
+    cooldown_s: 90
+
+  - id: p6_sw
+    order: 110
+    tier: method
+    est_minutes: 40
+    cap_minutes: 120
     depends_on: [p1_analyze]
     command: [".venv/bin/python", "scripts/p6_superweight.py"]
     outputs: ["results/p6_superweight.json"]
     required_keys: ["sw_module"]
     cooldown_s: 30
+
+  - id: paper_assets
+    order: 900
+    tier: paper
+    paper_assets: true
+    allow_after_deadline: true
+    light: true
+    est_minutes: 30
+    cap_minutes: 90
+    command: [".venv/bin/python", "scripts/make_paper_assets.py"]
+    outputs: ["results/paper_numbers.json"]
+    required_keys: ["numbers"]
+    cooldown_s: 10

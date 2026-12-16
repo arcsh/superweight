@@ -1,0 +1,457 @@
+{
+  "tag": "p1_c4_8x512",
+  "model_id": "Qwen/Qwen3-1.7B-Base",
+  "per_bit": {
+    "3": {
+      "n": 196,
+      "spearman": 0.7746384145223885,
+      "kendall": 0.5800491966295075,
+      "flip_rate": 0.20997540168524625,
+      "mean_abs_delta_rank": 29.336734693877553,
+      "mean_mse_fake_vs_mlx": 3.376518126821552e-05,
+      "type_mean_abs_delta_rank": {
+        "q_proj": 35.17857142857143,
+        "k_proj": 23.321428571428573,
+        "v_proj": 37.25,
+        "o_proj": 27.892857142857142,
+        "gate_proj": 25.428571428571427,
+        "up_proj": 28.392857142857142,
+        "down_proj": 27.892857142857142
+      },
+      "depth_mean_abs_delta_rank": {
+        "0": 22.857142857142858,
+        "1": 15.857142857142858,
+        "2": 36.57142857142857,
+        "3": 35.285714285714285,
+        "4": 26.142857142857142,
+        "5": 32.42857142857143,
+        "6": 18.571428571428573,
+        "7": 30.428571428571427,
+        "8": 24.428571428571427,
+        "9": 28.285714285714285,
+        "10": 34.42857142857143,
+        "11": 26.142857142857142,
+        "12": 56.142857142857146,
+        "13": 41.57142857142857,
+        "14": 24.857142857142858,
+        "15": 33.0,
+        "16": 25.428571428571427,
+        "17": 27.285714285714285,
+        "18": 31.0,
+        "19": 28.428571428571427,
+        "20": 39.57142857142857,
+        "21": 18.857142857142858,
+        "22": 26.285714285714285,
+        "23": 22.857142857142858,
+        "24": 32.142857142857146,
+        "25": 30.428571428571427,
+        "26": 40.57142857142857,
+        "27": 11.571428571428571
+      }
+    },
+    "4": {
+      "n": 196,
+      "spearman": 0.41366016144841383,
+      "kendall": 0.28552734886155456,
+      "flip_rate": 0.3572363255692227,
+      "mean_abs_delta_rank": 48.11224489795919,
+      "mean_mse_fake_vs_mlx": 7.5079309221926414e-06,
+      "type_mean_abs_delta_rank": {
+        "q_proj": 50.17857142857143,
+        "k_proj": 47.857142857142854,
+        "v_proj": 47.92857142857143,
+        "o_proj": 52.142857142857146,
+        "gate_proj": 50.464285714285715,
+        "up_proj": 48.285714285714285,
+        "down_proj": 39.92857142857143
+      },
+      "depth_mean_abs_delta_rank": {
+        "0": 41.42857142857143,
+        "1": 64.85714285714286,
+        "2": 54.285714285714285,
+        "3": 42.857142857142854,
+        "4": 37.42857142857143,
+        "5": 71.14285714285714,
+        "6": 60.42857142857143,
+        "7": 50.57142857142857,
+        "8": 33.285714285714285,
+        "9": 70.28571428571429,
+        "10": 54.57142857142857,
+        "11": 66.57142857142857,
+        "12": 63.57142857142857,
+        "13": 84.71428571428571,
+        "14": 56.57142857142857,
+        "15": 32.714285714285715,
+        "16": 50.142857142857146,
+        "17": 27.714285714285715,
+        "18": 54.857142857142854,
+        "19": 58.857142857142854,
+        "20": 32.42857142857143,
+        "21": 46.0,
+        "22": 32.42857142857143,
+        "23": 38.0,
+        "24": 27.0,
+        "25": 44.42857142857143,
+        "26": 43.42857142857143,
+        "27": 6.571428571428571
+      }
+    },
+    "5": {
+      "n": 196,
+      "spearman": 0.34876363665341187,
+      "kendall": 0.23770148628846557,
+      "flip_rate": 0.3811492568557672,
+      "mean_abs_delta_rank": 50.40816326530612,
+      "mean_mse_fake_vs_mlx": 1.7903932492034222e-06,
+      "type_mean_abs_delta_rank": {
+        "q_proj": 51.892857142857146,
+        "k_proj": 54.82142857142857,
+        "v_proj": 53.642857142857146,
+        "o_proj": 54.67857142857143,
+        "gate_proj": 43.32142857142857,
+        "up_proj": 40.392857142857146,
+        "down_proj": 54.107142857142854
+      },
+      "depth_mean_abs_delta_rank": {
+        "0": 52.0,
+        "1": 56.285714285714285,
+        "2": 49.42857142857143,
+        "3": 44.142857142857146,
+        "4": 55.857142857142854,
+        "5": 59.142857142857146,
+        "6": 84.28571428571429,
+        "7": 49.285714285714285,
+        "8": 78.71428571428571,
+        "9": 48.714285714285715,
+        "10": 39.42857142857143,
+        "11": 42.142857142857146,
+        "12": 69.71428571428571,
+        "13": 40.142857142857146,
+        "14": 75.71428571428571,
+        "15": 71.42857142857143,
+        "16": 53.714285714285715,
+        "17": 39.0,
+        "18": 40.57142857142857,
+        "19": 62.42857142857143,
+        "20": 57.57142857142857,
+        "21": 36.714285714285715,
+        "22": 27.285714285714285,
+        "23": 27.428571428571427,
+        "24": 47.142857142857146,
+        "25": 54.42857142857143,
+        "26": 27.571428571428573,
+        "27": 21.142857142857142
+      }
+    },
+    "6": {
+      "n": 196,
+      "spearman": 0.18773438309333887,
+      "kendall": 0.12600115165157305,
+      "flip_rate": 0.43699942417421345,
+      "mean_abs_delta_rank": 58.265306122448976,
+      "mean_mse_fake_vs_mlx": 4.5818603956720426e-07,
+      "type_mean_abs_delta_rank": {
+        "q_proj": 61.714285714285715,
+        "k_proj": 49.642857142857146,
+        "v_proj": 59.642857142857146,
+        "o_proj": 54.785714285714285,
+        "gate_proj": 56.464285714285715,
+        "up_proj": 69.14285714285714,
+        "down_proj": 56.464285714285715
+      },
+      "depth_mean_abs_delta_rank": {
+        "0": 47.285714285714285,
+        "1": 46.142857142857146,
+        "2": 78.0,
+        "3": 51.142857142857146,
+        "4": 77.14285714285714,
+        "5": 45.857142857142854,
+        "6": 45.0,
+        "7": 88.0,
+        "8": 64.57142857142857,
+        "9": 72.42857142857143,
+        "10": 58.42857142857143,
+        "11": 48.857142857142854,
+        "12": 59.857142857142854,
+        "13": 70.57142857142857,
+        "14": 62.285714285714285,
+        "15": 72.0,
+        "16": 67.14285714285714,
+        "17": 43.714285714285715,
+        "18": 48.714285714285715,
+        "19": 77.57142857142857,
+        "20": 80.57142857142857,
+        "21": 56.42857142857143,
+        "22": 33.57142857142857,
+        "23": 64.57142857142857,
+        "24": 50.57142857142857,
+        "25": 54.0,
+        "26": 50.0,
+        "27": 17.0
+      }
+    },
+    "8": {
+      "n": 196,
+      "spearman": 0.3543131270469922,
+      "kendall": 0.2337084532844805,
+      "flip_rate": 0.38314577335775973,
+      "mean_abs_delta_rank": 51.285714285714285,
+      "mean_mse_fake_vs_mlx": 5.9233628342394924e-08,
+      "type_mean_abs_delta_rank": {
+        "q_proj": 58.285714285714285,
+        "k_proj": 53.67857142857143,
+        "v_proj": 55.25,
+        "o_proj": 52.535714285714285,
+        "gate_proj": 51.464285714285715,
+        "up_proj": 43.07142857142857,
+        "down_proj": 44.714285714285715
+      },
+      "depth_mean_abs_delta_rank": {
+        "0": 56.714285714285715,
+        "1": 65.14285714285714,
+        "2": 63.285714285714285,
+        "3": 61.142857142857146,
+        "4": 55.57142857142857,
+        "5": 49.142857142857146,
+        "6": 51.857142857142854,
+        "7": 55.42857142857143,
+        "8": 40.714285714285715,
+        "9": 63.142857142857146,
+        "10": 52.142857142857146,
+        "11": 33.0,
+        "12": 52.42857142857143,
+        "13": 68.28571428571429,
+        "14": 60.57142857142857,
+        "15": 43.0,
+        "16": 55.857142857142854,
+        "17": 66.42857142857143,
+        "18": 36.42857142857143,
+        "19": 57.42857142857143,
+        "20": 47.142857142857146,
+        "21": 45.285714285714285,
+        "22": 48.142857142857146,
+        "23": 39.857142857142854,
+        "24": 41.0,
+        "25": 56.142857142857146,
+        "26": 31.714285714285715,
+        "27": 39.0
+      }
+    }
+  },
+  "example_flips": [
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.0.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.1.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.2.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.2.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.2.self_attn.v_proj",
+      "fake_order": "a>b",
+      "gen_order": "a<b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.3.self_attn.o_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.5.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.7.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.7.self_attn.k_proj",
+      "fake_order": "a>b",
+      "gen_order": "a<b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.8.self_attn.q_proj",
+      "fake_order": "a>b",
+      "gen_order": "a<b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.8.self_attn.o_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.10.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.11.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.12.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.12.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.12.self_attn.o_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.13.self_attn.k_proj",
+      "fake_order": "a>b",
+      "gen_order": "a<b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.14.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.14.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.15.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.15.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.17.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.18.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.20.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.20.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.21.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.21.self_attn.v_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.22.self_attn.q_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.22.self_attn.k_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    },
+    {
+      "bits": 3,
+      "a": "layers.0.self_attn.q_proj",
+      "b": "layers.23.self_attn.o_proj",
+      "fake_order": "a<b",
+      "gen_order": "a>b"
+    }
+  ],
+  "git_commit": "616ff2a638229de99c4166344db0912638e84ceb",
+  "hypothesis": "Genuine MLX KL ranks diverge from fake-RTN; flips concentrate by module type/depth; recon gap explains INT3 fake/genuine mismatch.",
+  "success": "Spearman(fake,genuine) reported per bit; flip_rate > 0 at \u22644-bit; mse_fake_vs_mlx elevated at 3-bit.",
+  "smoke": false
+}

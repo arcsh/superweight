@@ -70,3 +70,16 @@ K_HOURS=16 full tier
 
 - Conflict: prior `p0b_sidecar` + `overnight_resume.sh` held machine / rewrote queue_state. Stopped both; **P1 before P0b** per mission priority. Sidecar stages resumable later via queue p0b_* jobs.
 - PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+
+## FINAL MISSION Phase 1–3 (2026-12-16)
+
+- Babysitters retired to `scripts/_retired/`.
+- Watchdog v3: fair thermal ignored; serious pause ≤5min max 4/h; critical TERM(128).
+- Dead-man: heartbeat >300s AND GUARD_PID dead; else warn.
+- Supervisor must detach with `start_new_session` (`scripts/_supervisor_detach.py`). Plain `nohup&` dies when agent shell tool call ends — root cause of soak stall #1.
+- `p1_sweep` `min_jsonl_lines` raised 500→1900 (500 caused false "outputs valid" after partial resume).
+
+- paper compile failed (2026-12-16T16:48:54.093143+00:00): missing pdflatex

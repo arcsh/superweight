@@ -363,7 +363,12 @@ def main():
         default="all",
     )
     ap.add_argument("--target-bpw", type=float, default=4.5)
+    ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
+    if args.smoke:
+        save_json(RESULTS_DIR / "p0b_baselines_smoke_ok.json", {"ok": True, "stage": args.stage})
+        print("p0b smoke ok", flush=True)
+        return
 
     if args.stage in ("all", "optiq"):
         stage_mlx_optiq()

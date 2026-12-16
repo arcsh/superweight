@@ -1,15 +1,15 @@
 {
-  "started_at": "2026-12-16T16:15:30.402912+00:00",
+  "started_at": null,
   "k_hours": 16.0,
   "jobs": {
     "p1_sweep": {
       "status": "done",
-      "rc": 0,
-      "elapsed_s": 1007.8521509170532,
-      "finished": "2026-12-16T16:32:18.258565+00:00",
-      "summary": "rc=0 ok=True elapsed_min=16.8 attempt=1",
-      "attempts": 1
+      "summary": "outputs valid after soak"
+    },
+    "p1_analyze": {
+      "status": "done",
+      "summary": "outputs valid"
     }
   },
-  "note": "Phase3 soak attempt2 after detach+min_jsonl fix"
+  "note": "Phase4 launch prep \u2014 smoke artifacts archived"
 }

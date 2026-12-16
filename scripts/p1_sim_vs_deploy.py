@@ -502,7 +502,8 @@ def stage_eval(pack_path: Path, *, n_eval: int, smoke: bool) -> Path:
         if cp and Path(cp).exists():
             candidates[key] = Path(cp)
 
-    for domain, tokens in suite.items():
+    for domain, payload in suite.items():
+        tokens = payload["tokens"] if isinstance(payload, dict) else payload
         out["domains"][domain] = {}
         nlls = {}
         for mid, path in candidates.items():

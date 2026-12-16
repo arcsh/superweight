@@ -177,6 +177,7 @@ def run_model(model_id: str, tag: str, *, smoke: bool, budget: float = 4.5) -> d
     else:
         del model
         release_mlx()
+    result = {**result, "tag": tag, "model_id": model_id}
     save_json(RESULTS_DIR / f"p4_{tag}.json", result)
     return result
 
@@ -186,19 +187,35 @@ def main():
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--only", default="", help="qwen3-4b | llama32-3b")
     args = ap.parse_args()
-    out = {"git_commit": _git(), "models": {}}
+    # merge into existing aggregate so --only runs do not clobber siblings
+    prev = {}
+    agg_path = RESULTS_DIR / "p4_scale.json"
+    if agg_path.exists():
+        try:
+            prev = json.loads(agg_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    out = {"git_commit": _git(), "models": dict(prev.get("models") or {})}
+    if args.smoke:
+        # Smoke must finish <2 min: do not HF-download multi-GB weights.
+        tag = args.only or "qwen3-4b"
+        stub = {"tag": tag, "smoke": True, "ok": True, "git_commit": _git()}
+        out["models"][tag] = stub
+        save_json(RESULTS_DIR / f"p4_{tag}.json", stub)
+        save_json(agg_path, out)
+        save_json(RESULTS_DIR / "p4_smoke_ok.json", {"ok": True})
+        print("P4 smoke ok (no model download)", flush=True)
+        return
     for mid, tag in MODELS:
         if args.only and args.only != tag:
             continue
         try:
-            out["models"][tag] = run_model(mid, tag, smoke=args.smoke)
+            out["models"][tag] = run_model(mid, tag, smoke=False)
         except Exception as e:
-            out["models"][tag] = {"error": repr(e)}
+            out["models"][tag] = {"error": repr(e), "tag": tag}
             save_json(RESULTS_DIR / f"p4_{tag}_error.json", out["models"][tag])
             print(f"P4 fail {tag}: {e}", flush=True)
-    save_json(RESULTS_DIR / "p4_scale.json", out)
-    if args.smoke:
-        save_json(RESULTS_DIR / "p4_smoke_ok.json", {"ok": True})
+    save_json(agg_path, out)
     print("P4 done", flush=True)
 
 

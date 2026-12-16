@@ -116,7 +116,8 @@ def main():
             rel = abs(b - target) / target
             matched[k] = {"bytes": b, "rel_diff": rel, "matched": rel <= tol}
 
-    _, tokenizer, _ = mlx_load(PRIMARY_MODEL)
+    _model, tokenizer = mlx_load(PRIMARY_MODEL)
+    del _model
     # free fp16 quickly
     release_mlx()
     suite = get_eval_suite(tokenizer, n_seq=n_eval, seq_len=128 if args.smoke else 1024)
@@ -137,7 +138,8 @@ def main():
             continue
         print(f"Loading {mid}...", flush=True)
         model, _ = mlx_load(str(path))
-        for domain, tokens in suite.items():
+        for domain, payload in suite.items():
+            tokens = payload["tokens"] if isinstance(payload, dict) else payload
             print(f"  eval {domain}", flush=True)
             nll = per_seq_nll(model, tokens)
             np.save(RESULTS_DIR / f"p0b_nll_{domain}_{mid}.npy", nll)
@@ -182,6 +184,23 @@ def main():
     if ll.exists():
         out["llamacpp"] = json.loads(ll.read_text())
     save_json(RESULTS_DIR / "p0b_eval.json", out)
+    # Gate file for paper framing (ours_beats map)
+    gate_out = {
+        "gate": out["gate"],
+        "ours_beats": {},
+        "git_commit": out["git_commit"],
+    }
+    for domain, comps in (out.get("comparisons_baseline_minus_ours") or {}).items():
+        for mid, boot in comps.items():
+            beat = bool(boot.get("delta_ppl", 0) > 0 and (boot.get("ci95") or [0])[0] > 0)
+            gate_out["ours_beats"][f"{domain}:{mid}"] = {
+                "baseline": mid,
+                "domain": domain,
+                "bool": beat,
+                "delta": boot.get("delta_ppl"),
+                "ci": boot.get("ci95"),
+            }
+    save_json(RESULTS_DIR / "p0b_gate.json", gate_out)
     if args.smoke:
         save_json(RESULTS_DIR / "p0b_smoke_ok.json", {"ok": True})
     print("P0b eval done; gate=", out["gate"]["framing"], flush=True)
