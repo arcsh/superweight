@@ -1,0 +1,56 @@
+{
+  "git_commit": "8143d458b284a61ead643dc2e8ba7b38f008e43d",
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "mlx-metal": "0.32.5"
+  },
+  "quants": {
+    "Q4_K_M": {
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_M.gguf",
+      "bytes": 1107408640,
+      "exists": true,
+      "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_M.log",
+      "ppl_line": "0.16.534.942 I Final estimate: PPL = 9.8095 +/- 0.14157"
+    },
+    "Q4_K_M_imatrix": {
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_M_imatrix.gguf",
+      "bytes": 1107408864,
+      "exists": true,
+      "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_M_imatrix.log",
+      "ppl_line": "0.16.486.735 I Final estimate: PPL = 9.6192 +/- 0.13867"
+    },
+    "Q4_K_S": {
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S.gguf",
+      "bytes": 1060189952,
+      "exists": true,
+      "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_S.log",
+      "ppl_line": "0.16.401.362 I Final estimate: PPL = 10.3382 +/- 0.15234"
+    },
+    "Q4_K_S_imatrix": {
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q4_K_S_imatrix.gguf",
+      "bytes": 1060190176,
+      "exists": true,
+      "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q4_K_S_imatrix.log",
+      "ppl_line": "0.16.284.943 I Final estimate: PPL = 9.6680 +/- 0.13937"
+    },
+    "Q3_K_M": {
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q3_K_M.gguf",
+      "bytes": 939538176,
+      "exists": true,
+      "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q3_K_M.log",
+      "ppl_line": "0.16.292.195 I Final estimate: PPL = 11.9942 +/- 0.18126"
+    },
+    "Q3_K_M_imatrix": {
+      "path": "/Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-Q3_K_M_imatrix.gguf",
+      "bytes": 939538400,
+      "exists": true,
+      "ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_Q3_K_M_imatrix.log",
+      "ppl_line": "0.16.131.604 I Final estimate: PPL = 10.1708 +/- 0.14675"
+    }
+  },
+  "convert_py": "/Users/arcsh/super-weight/third_party/llama.cpp/convert_hf_to_gguf.py",
+  "convert_rc": 0,
+  "f16_bytes": 3447348992,
+  "f16_ppl_log": "/Users/arcsh/super-weight/results/p0b_ppl_f16.log"
+}

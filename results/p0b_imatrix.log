@@ -1,0 +1,28 @@
+CMD: llama-imatrix -m /Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/qwen3-1.7b-f16.gguf -f /Users/arcsh/super-weight/data/c4_cal_for_imatrix.txt -o /Users/arcsh/super-weight/checkpoints/llamacpp_qwen3_1.7b/c4_imatrix.dat --chunks 32
+0.11.199.529 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.11.385.035 I cmn          init: llama threadpool init, n_threads = 5
+0.11.385.050 I 
+0.11.385.070 I system_info: n_threads = 5 (n_threads_batch = 5) / 15 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | MATMUL_INT8 = 1 | DOTPROD = 1 | SME = 1 | ACCELERATE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.11.385.071 I compute_imatrix: tokenizing the input ..
+0.11.402.173 I compute_imatrix: tokenization took 17.099 ms
+0.11.402.182 I compute_imatrix: computing over 32 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.13.032.818 I compute_imatrix: 1.63 seconds per pass - ETA 0.22 minutes
+[1]15.5970,[2]17.6463,[3]16.8619,[4]15.4160,[5]14.9382,[6]14.6159,[7]14.1763,[8]12.6998,0.15.033.766 W 
+save_imatrix: saving imatrix using GGUF format with a different suffix than .gguf
+0.15.033.770 W save_imatrix: if you want the previous imatrix format, use --output-format dat
+
+[9]12.8056,[10]13.7193,[11]13.4070,[12]13.5353,[13]13.0866,[14]12.5943,[15]12.2543,[16]13.3853,0.18.884.244 W 
+save_imatrix: saving imatrix using GGUF format with a different suffix than .gguf
+0.18.884.246 W save_imatrix: if you want the previous imatrix format, use --output-format dat
+
+[17]13.7739,[18]13.5596,[19]13.4103,[20]13.4239,[21]13.4615,[22]13.6637,[23]13.6103,[24]13.1423,[25]12.8882,[26]12.9759,[27]13.2535,[28]13.2777,0.22.849.040 W 
+save_imatrix: saving imatrix using GGUF format with a different suffix than .gguf
+0.22.849.043 W save_imatrix: if you want the previous imatrix format, use --output-format dat
+
+[29]13.1317,[30]13.2670,[31]13.5641,[32]13.8463,
+Final estimate: PPL = 13.8463 +/- 0.41213
+0.24.080.330 W 
+save_imatrix: saving imatrix using GGUF format with a different suffix than .gguf
+0.24.080.331 W save_imatrix: if you want the previous imatrix format, use --output-format dat
+
+

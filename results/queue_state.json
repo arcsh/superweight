@@ -25,6 +25,14 @@
       "finished": "2026-12-16T17:10:18.501637+00:00",
       "summary": "rc=127 ok=False elapsed_min=2.2 attempt=2",
       "attempts": 2
+    },
+    "p0b_llamacpp": {
+      "status": "done",
+      "rc": 0,
+      "elapsed_s": 434.5948088169098,
+      "finished": "2026-12-16T17:17:35.776449+00:00",
+      "summary": "rc=0 ok=True elapsed_min=7.2 attempt=1",
+      "attempts": 1
     }
   },
   "note": "Phase4 relaunch after only_args unbound-variable fix"
