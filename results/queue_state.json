@@ -21,10 +21,10 @@
     "p0b_dynamic": {
       "status": "failed",
       "rc": 127,
-      "elapsed_s": 92.6234838962555,
-      "finished": "2026-12-16T17:08:04.961982+00:00",
-      "summary": "rc=127 ok=False elapsed_min=1.5 attempt=1",
-      "attempts": 1
+      "elapsed_s": 133.47048687934875,
+      "finished": "2026-12-16T17:10:18.501637+00:00",
+      "summary": "rc=127 ok=False elapsed_min=2.2 attempt=2",
+      "attempts": 2
     }
   },
   "note": "Phase4 relaunch after only_args unbound-variable fix"
