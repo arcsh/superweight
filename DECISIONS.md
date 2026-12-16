@@ -97,3 +97,11 @@ RELAUNCH 2026-12-16T16:50:56Z → 2026-12-17T08:50:56Z
 ## p0b_dynamic
 - Failed twice with guard rc=127 (swap_growth>2GB/5min) during mlx_lm.dynamic_quant on 24GB.
 - Will SKIPPED after 3rd attempt; paper treats dynamic as not-run / future work. Mixed recipes still available for P0b gate.
+
+## Framing (from results/p0b_gate.json)
+- Choice: **method+analysis (kernel-faithful sensitivity allocation)**
+- ours_wins_matched: true (after real p0b_eval, not smoke)
+
+## Framing (from results/p0b_gate.json)
+- Choice: **method+analysis (kernel-faithful sensitivity allocation)**
+- ours_wins_matched: true (after real p0b_eval, not smoke)

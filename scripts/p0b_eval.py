@@ -103,7 +103,7 @@ def main():
             candidates[recipe] = p
     for name in ("dynamic_quant-4.5", "gptq-4", "awq-4", "dwq-4"):
         p = CHECKPOINTS_DIR / f"qwen3-1.7b-{name}"
-        if p.exists():
+        if p.exists() and (p / "config.json").exists():
             candidates[name] = p
 
     # size gate
