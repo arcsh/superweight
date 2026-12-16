@@ -41,6 +41,14 @@
       "finished": "2026-12-16T17:28:30.463165+00:00",
       "summary": "rc=0 ok=True elapsed_min=5.2 attempt=2",
       "attempts": 2
+    },
+    "p4_qwen4b": {
+      "status": "failed",
+      "rc": 0,
+      "elapsed_s": 940.6096189022064,
+      "finished": "2026-12-16T17:45:43.028911+00:00",
+      "summary": "rc=0 ok=False elapsed_min=15.7 attempt=1",
+      "attempts": 1
     }
   },
   "note": "Phase4 relaunch after only_args unbound-variable fix"

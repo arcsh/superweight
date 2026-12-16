@@ -1,0 +1,4 @@
+{
+  "error": "AttributeError(\"'dict' object has no attribute 'shape'\")",
+  "tag": "qwen3-4b"
+}
