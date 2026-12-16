@@ -155,3 +155,6 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T17:50:42Z
 - **p4_qwen4b**: rc=1 ok=False elapsed_min=0.2 attempt=2
+
+### queue 2026-12-16T18:01:13Z
+- **p4_qwen4b**: rc=127 ok=False elapsed_min=2.2 attempt=1

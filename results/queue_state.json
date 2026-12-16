@@ -29,19 +29,18 @@
     },
     "p4_qwen4b": {
       "status": "failed",
-      "rc": 1,
-      "elapsed_s": 10.151522874832153,
-      "finished": "2026-12-16T17:50:42.563173+00:00",
-      "summary": "rc=1 ok=False elapsed_min=0.2 attempt=2",
-      "attempts": 2
+      "rc": 127,
+      "elapsed_s": 132.4731650352478,
+      "finished": "2026-12-16T18:01:13.654663+00:00",
+      "summary": "rc=127 ok=False elapsed_min=2.2 attempt=1",
+      "attempts": 1
     },
     "p4_llama3b": {
       "status": "pending",
-      "note": "retry after p4 shape/tree_flatten fix",
       "attempts": 0
     },
     "p5_downstream": {
-      "status": "running",
+      "status": "pending",
       "started": "2026-12-16T17:49:53.523376+00:00",
       "attempts": 1
     }
