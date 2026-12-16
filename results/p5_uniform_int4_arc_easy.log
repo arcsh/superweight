@@ -1,4 +1,4 @@
-CMD: /Users/arcsh/super-weight/.venv/bin/python -m mlx_lm evaluate --model /Users/arcsh/super-weight/checkpoints/qwen3-1.7b-uniform-int4 --tasks arc_easy --limit 5
+CMD: /Users/arcsh/super-weight/.venv/bin/python -m mlx_lm evaluate --model /Users/arcsh/super-weight/checkpoints/qwen3-1.7b-uniform-int4 --tasks arc_easy --limit 1000
 Traceback (most recent call last):
   File "<frozen runpy>", line 203, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
