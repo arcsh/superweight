@@ -61,3 +61,8 @@ K_HOURS=16 full tier
 
 - Budget tier at t0: **full** (K≥16) → STEP1 + P1, P0b, P4, P2, P5, P6 (+P8-lite if buffer) + paper.
 - Ambiguity default: pick reasonable option, log here, continue. No waiting.
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+- PRIMARY loaded: Qwen/Qwen3-1.7B-Base
+
+- Dead-man false positive during P1: heartbeat stalled while GUARD_PID alive (poll/App Nap). Fix: heartbeat thread every 5s + dead-man only exits if heartbeat stale AND GUARD_PID dead. Partial JSONL resume OK (77 rows kept).

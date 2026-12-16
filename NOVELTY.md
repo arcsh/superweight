@@ -46,11 +46,23 @@ If we lose to `mlx_lm.dynamic_quant` or imatrix K-quants at matched size, main s
 
 ---
 
-## Family P1 — Simulation-to-deployment gap (pending full write-up before run)
+## Family P1 — Simulation-to-deployment gap (checked 2026-12-16 before full sweep)
 
-_Stub: will expand with dedicated queries before P1 starts. Known overlap: CASA (2609.25916) on scalar-proxy distortion; RAM (2609.33923) on knapsack; nobody we opened measures **fake-RTN vs MLX `nn.quantize` per-module KL rank flip on Apple Silicon**._
+### Queries run
+1. Web: fake quantization vs real quantization sensitivity mixed precision LLM MLX Apple Silicon
+2. Opened: mlx-lm `dynamic_quant.py` (grad·Δw sensitivity); mlx-optiq sensitivity docs; oQ / axquant Apple MPQ notes; prior CASA/RAM from P0
 
-**Preliminary decision:** likely **NOVEL** as systems/measurement contribution if framed as kernel-faithful sensitivity vs fake RTN.
+### Papers / systems opened
+| Source | What | Overlap |
+|---|---|---|
+| mlx-lm dynamic_quant | Grad × (low_q−high_q) alignment sensitivity → target bpw | Same stack competitor; **not** fake-RTN vs QuantizedLinear KL rank study |
+| mlx-optiq | Per-layer KL via **simulate** quantize→dequantize (fake round-trip) | Closest measurement; still simulated dequant, not deployed `QuantizedLinear` forward |
+| oQ / axquant | Data-driven MPQ on Apple; MSE sensitivity / heuristics | Method competitors; no fake-vs-genuine rank-flip audit |
+| CASA 2609.25916 | Scalar proxy distortion + cross-layer refine | Related theory; CUDA/Hessian, not MLX kernel gap |
+| RAM 2609.33923 | Data-free probe + knapsack | Related allocator; not sim-vs-deploy |
+
+### Decision
+**NOVEL (measurement).** Framing: *kernel-faithful* sensitivity (genuine MLX affine `QuantizedLinear` forward KL) vs fake-RTN KL on the same model/load; report Spearman/Kendall + rank flips by module type/depth + recon MSE explaining INT3 gaps. Not claiming inventing MPQ.
 
 ---
 
