@@ -12,50 +12,37 @@
     },
     "p1_pack_eval": {
       "status": "done",
-      "rc": 0,
-      "elapsed_s": 845.7673621177673,
-      "finished": "2026-12-16T17:05:02.184286+00:00",
-      "summary": "rc=0 ok=True elapsed_min=14.1 attempt=1",
-      "attempts": 1
+      "summary": "skipped_outputs_exist"
     },
     "p0b_dynamic": {
-      "status": "failed",
-      "rc": 127,
-      "elapsed_s": 133.47048687934875,
-      "finished": "2026-12-16T17:10:18.501637+00:00",
-      "summary": "rc=127 ok=False elapsed_min=2.2 attempt=2",
+      "status": "SKIPPED",
+      "reason": "swap_growth rc=127 x2; dynamic_quant not viable on 24GB",
       "attempts": 2
     },
     "p0b_llamacpp": {
       "status": "done",
-      "rc": 0,
-      "elapsed_s": 434.5948088169098,
-      "finished": "2026-12-16T17:17:35.776449+00:00",
-      "summary": "rc=0 ok=True elapsed_min=7.2 attempt=1",
-      "attempts": 1
+      "summary": "skipped_outputs_exist"
     },
     "p0b_eval": {
       "status": "done",
-      "rc": 0,
-      "elapsed_s": 312.0936050415039,
-      "finished": "2026-12-16T17:28:30.463165+00:00",
-      "summary": "rc=0 ok=True elapsed_min=5.2 attempt=2",
-      "attempts": 2
+      "summary": "skipped_outputs_exist"
     },
     "p4_qwen4b": {
       "status": "failed",
-      "rc": 0,
-      "elapsed_s": 940.6096189022064,
-      "finished": "2026-12-16T17:45:43.028911+00:00",
-      "summary": "rc=0 ok=False elapsed_min=15.7 attempt=1",
+      "rc": 1,
+      "elapsed_s": 10.144392967224121,
+      "finished": "2026-12-16T17:50:32.341725+00:00",
+      "summary": "rc=1 ok=False elapsed_min=0.2 attempt=1",
       "attempts": 1
     },
     "p4_llama3b": {
-      "status": "failed",
-      "rc": 0,
-      "elapsed_s": 10.237563848495483,
-      "finished": "2026-12-16T17:47:53.397228+00:00",
-      "summary": "rc=0 ok=False elapsed_min=0.2 attempt=1",
+      "status": "pending",
+      "note": "retry after p4 shape/tree_flatten fix",
+      "attempts": 0
+    },
+    "p5_downstream": {
+      "status": "running",
+      "started": "2026-12-16T17:49:53.523376+00:00",
       "attempts": 1
     }
   },

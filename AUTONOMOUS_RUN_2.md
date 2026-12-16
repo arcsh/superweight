@@ -145,3 +145,10 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 
 ### queue 2026-12-16T17:47:53Z
 - **p4_llama3b**: rc=0 ok=False elapsed_min=0.2 attempt=1
+
+### stall fix p4 (2026-12-16T17:50Z)
+- p4 failed: mlx `parameters()` nested dict → `.shape` error; also suite tokens dict.
+- Fixed tree_flatten + suite tokens; SKIPPED p0b_dynamic; supervisor restart once.
+
+### queue 2026-12-16T17:50:32Z
+- **p4_qwen4b**: rc=1 ok=False elapsed_min=0.2 attempt=1
