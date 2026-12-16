@@ -1,0 +1,11 @@
+\begin{abstract}
+Mixed-precision post-training quantization commonly ranks layers by a
+\emph{simulated} fake quantize--dequantize sensitivity, then packs bits under a
+byte budget. Deployed Apple Silicon inference uses MLX affine kernels whose
+numerics need not match that simulation. We audit the gap on Qwen3-1.7B (and a
+second family): rank agreement between fake and genuine KL after reliability
+correction, a mechanism probe for scale/bias storage effects, and a
+size-matched Pareto frontier of uniform, mlx-lm mixed recipes, and knapsack
+allocations with on-disk MB and bpw reported for every point. Numbers enter the
+text only via generated macros; null and negative results are reported.
+\end{abstract}

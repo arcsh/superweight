@@ -123,3 +123,24 @@ RELAUNCH 2026-12-16T16:50:56Z → 2026-12-17T08:50:56Z
 - p2_relin: valid `additivity_gap` kept; duplicate restart thrash stopped; orphans killed.
 - Framing locked: method+analysis (kernel-faithful allocation).
 - Future work: lm_eval P5, Llama gated model, dynamic_quant, p8 seeds, gs/latency/8B/GPTQ-AWQ/GSM8K.
+
+## Framing rules (queue v2 / decide_framing.py)
+
+- R1: Prefer **method** only if genuine-kn beats fake-kn at size-matched ~4.5 bpw (WikiText ΔPPL CI excludes 0 favoring genuine). Otherwise **analysis** (sim-vs-deploy gap). If E3 missing → analysis.
+- R2: Prefer **method** if a size-matched pair shows knapsack beating uniform INT4 (CI excludes 0). Else do not claim matched U4 win.
+- R3: Prefer **method** only if E4 seed agreement_pct ≥ 70 and delta_ppl_spread ≤ 0.5; else treat allocator as unstable → **analysis**. If E4 missing → analysis.
+- Compose: method if (R1 and R3), optionally strengthened by R2; else analysis. `scripts/decide_framing.py` writes `paper/framing.tex` with `\newcommand{\PaperFraming}{analysis|method}`.
+
+
+## Overnight make-it-a-paper (pre-registered BEFORE new results) — 2026-12-16T19:28:57Z
+
+### Framing decision rules (Phase 4 / decide_framing.py — apply verbatim; do NOT weaken after seeing data)
+
+- **R1:** Paper may claim "genuine (kernel-faithful) sensitivity allocates better" only if genuine-kn beats fake-kn at matched size at ≥ 3 of the 5 Pareto budgets on WikiText AND C4, with paired-bootstrap CIs excluding 0, and the sign holds for ≥ 2 of 3 calibration seeds.
+- **R2:** Paper may claim "our allocator beats mlx-lm built-in mixed recipes" only for the specific size points where it does, with CIs, at size within 0.5% (via budget-matched knapsacks; see E2/E3).
+- **R3:** Otherwise the paper is an **analysis paper**. Working title: *How Much Does Simulated Quantization Sensitivity Tell You About Deployed Mixed Precision? An Audit on Apple Silicon*. Findings = whatever data shows: reliability-corrected sim-vs-deploy agreement, mechanism (E1), budget-dependence of knapsack gains, strength of simple recipes, code-domain null.
+
+### Mission params
+- K_HOURS=14 from supervisor launch (end Phase 2).
+- Queue file: scripts/queue_v2.yaml
+- Defects tracked in DRAFT_AUDIT.md (D1–D7).

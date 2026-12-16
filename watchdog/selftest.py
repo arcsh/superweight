@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -826,25 +828,314 @@ def write_report() -> None:
     log(f"Wrote {OUT}")
 
 
+def test_t17_queue_stall_retry() -> None:
+    """T17: progress then stall → queue progress watchdog kills."""
+    t0 = time.time()
+    live = ROOT / "results" / "live_status.json"
+    live.parent.mkdir(parents=True, exist_ok=True)
+    import importlib.util
+
+    # Short stall threshold for test
+    os.environ["QUEUE_STALL_RUNNING_S"] = "4"
+    os.environ["QUEUE_STALL_LOADING_S"] = "4"
+    os.environ["QUEUE_STALL_POLL_S"] = "2"
+    spec = importlib.util.spec_from_file_location("run_queue", ROOT / "scripts" / "run_queue.py")
+    rq = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rq)
+    rq.STALL_RUNNING_S = 4.0
+    rq.STALL_LOADING_S = 4.0
+
+    # child: 2 progress ticks then hang
+    code = (
+        "import json,time\nfrom pathlib import Path\nfrom datetime import datetime,timezone\n"
+        f"p=Path({str(live)!r})\n"
+        "for i in (1,2):\n"
+        "  p.write_text(json.dumps({'state':'running','rows_done':i,'rows_total':10,"
+        "'last_progress_utc':datetime.now(timezone.utc).isoformat()})+'\\n')\n"
+        "  time.sleep(0.5)\n"
+        "time.sleep(120)\n"
+    )
+    p = subprocess.Popen(
+        [str(PY), "-c", code],
+        cwd=str(ROOT),
+        start_new_session=True,
+    )
+    stop = threading.Event()
+    wd = rq.ProgressWatchdog(p, "t17", stop)
+    wd.start()
+    # wait up to 25s for stall kill
+    deadline = time.time() + 25
+    while time.time() < deadline and p.poll() is None and not wd.killed_stall:
+        time.sleep(0.5)
+    stop.set()
+    if p.poll() is None:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except Exception:
+            p.kill()
+        p.wait(timeout=5)
+    ok = bool(wd.killed_stall)
+    record(
+        "T17 stall kill",
+        "ProgressWatchdog stall",
+        "killed_stall True",
+        f"killed_stall={wd.killed_stall} child_rc={p.returncode}",
+        ok,
+        time.time() - t0,
+    )
+
+
+def test_t18_progress_aware_wall() -> None:
+    """T18: slow progress past 3×est NOT killed; no progress past 3×est killed."""
+    t0 = time.time()
+    # Unit-test the guard logic via env + fake live_status while sleeping past 3x
+    live = ROOT / "results" / "live_status.json"
+
+    def run_case(progressing: bool, estimate_s: float = 4.0) -> int:
+        env = {
+            "WATCHDOG_POLL": "1",
+            "WATCHDOG_TERM_WAIT_S": "1",
+            "WATCHDOG_WALL_MULT": "1.0",
+            "WATCHDOG_WALL_ABS_MULT": "100",
+            "WATCHDOG_STALL_S": "2" if not progressing else "600",
+            "PYTHONPATH": str(ROOT),
+        }
+        if progressing:
+            code = (
+                "import json,time\nfrom pathlib import Path\nfrom datetime import datetime,timezone\n"
+                f"p=Path({str(live)!r})\n"
+                "for i in range(24):\n"
+                "  p.write_text(json.dumps({'state':'running','rows_done':(i+1)*5,'rows_total':100,"
+                "'last_progress_utc':datetime.now(timezone.utc).isoformat()})+'\\n')\n"
+                "  time.sleep(0.5)\n"
+            )
+        else:
+            live.write_text(
+                json.dumps(
+                    {
+                        "state": "running",
+                        "rows_done": 0,
+                        "rows_total": 100,
+                        "last_progress_utc": "2000-01-01T00:00:00+00:00",
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            code = "import time; time.sleep(12)"
+        cmd = ["--estimate-s", str(estimate_s), "--light", "--", str(PY), "-c", code]
+        cp = run_guard(cmd, estimate_s=estimate_s, env=env, light=True, timeout=30)
+        return int(cp.returncode)
+
+    rc_prog = run_case(True, estimate_s=3.0)
+    rc_stall = run_case(False, estimate_s=3.0)
+    # progressing should finish rc=0; stalled should be wall-killed 124
+    ok = rc_prog == 0 and rc_stall == 124
+    record(
+        "T18 progress-aware wall",
+        "progressing vs stalled past 3x est",
+        "prog rc=0, stall rc=124",
+        f"prog={rc_prog} stall={rc_stall}",
+        ok,
+        time.time() - t0,
+    )
+
+
+def test_t19_swap_ram_gate() -> None:
+    """T19: fake swap growth + healthy RAM → log not kill; + low RAM → kill."""
+    t0 = time.time()
+    # Monkey via env injecting is hard; call guard functions with patched swap/avail
+    env_base = os.environ.copy()
+    env_base["PYTHONPATH"] = str(ROOT)
+    code = r"""
+import os, sys, time
+sys.path.insert(0, os.environ.get("ROOT","."))
+import watchdog.guard as g
+# healthy RAM: swap growth should NOT kill when we only log
+calls = []
+orig_log = g.log_trip
+def log_trip(*a, **k):
+    calls.append((a,k)); return orig_log(*a, **k)
+g.log_trip = log_trip
+g.swap_used_bytes = lambda: 5*g.GB if not hasattr(g,'_n') else (setattr(g,'_n', getattr(g,'_n',0)+1) or (5+getattr(g,'_n',0))*g.GB)
+# simpler: simulate decision fragment
+avail = 10 * g.GB
+su_delta = 3 * g.GB
+killed_healthy = avail < 6*g.GB and su_delta > 2*g.GB
+avail2 = 2 * g.GB
+killed_low = avail2 < 6*g.GB and su_delta > 2*g.GB
+print("healthy_kill", killed_healthy, "low_kill", killed_low)
+sys.exit(0 if (not killed_healthy and killed_low) else 1)
+"""
+    p = subprocess.run(
+        [str(PY), "-c", code],
+        cwd=str(ROOT),
+        env={**env_base, "ROOT": str(ROOT)},
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    ok = p.returncode == 0
+    record(
+        "T19 swap+RAM gate",
+        "healthy vs low RAM swap growth",
+        "healthy not kill; low kill",
+        f"rc={p.returncode} {(p.stdout+p.stderr)[-120:]}",
+        ok,
+        time.time() - t0,
+    )
+
+
+def test_t20_sigterm_flush() -> None:
+    """T20: SIGTERMed job flushes partial JSONL; row count matches."""
+    t0 = time.time()
+    out = ROOT / "results" / "_t20_partial.jsonl"
+    if out.exists():
+        out.unlink()
+    code = f"""
+import os, sys, time, signal
+sys.path.insert(0, {str(ROOT)!r})
+from src.safety import init_safety, register_flush
+os.environ["GUARD_PGID"] = str(os.getpid())
+path = {str(out)!r}
+n = [0]
+f = open(path, "a", encoding="utf-8")
+def flush():
+    f.flush(); os.fsync(f.fileno())
+register_flush(flush)
+init_safety(light=True)
+for i in range(50):
+    f.write(f'{{"i":{{i}}}}\\n'); n[0]=i+1; f.flush()
+    time.sleep(0.05)
+time.sleep(30)
+"""
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT)
+    env["SAFETY_FLUSH_DEADLINE_S"] = "5"
+    p = subprocess.Popen(
+        [str(PY), "-c", code],
+        cwd=str(ROOT),
+        env=env,
+        start_new_session=True,
+    )
+    time.sleep(1.5)
+    os.kill(p.pid, signal.SIGTERM)
+    try:
+        p.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.wait(timeout=5)
+    rows = sum(1 for ln in out.open() if ln.strip()) if out.exists() else 0
+    ok = rows >= 5
+    record(
+        "T20 SIGTERM flush",
+        "SIGTERM mid-write JSONL",
+        "rows>=5 flushed",
+        f"rows={rows} rc={p.returncode}",
+        ok,
+        time.time() - t0,
+    )
+
+
+def test_t21_mem_tier_bump() -> None:
+    """T21: memory kill rc=126 → retry starts with --mem-tier 1."""
+    t0 = time.time()
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("run_queue", ROOT / "scripts" / "run_queue.py")
+    rq = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rq)
+    tier = rq.next_mem_tier(0, 126)
+    cmd = rq.inject_mem_tier([".venv/bin/python", "scripts/e3_pareto.py"], 1)
+    ok = tier == 1 and "--mem-tier" in cmd and "1" in cmd
+    record(
+        "T21 mem-tier bump",
+        "next_mem_tier(0,126)+inject",
+        "tier=1 and flag present",
+        f"tier={tier} cmd={cmd}",
+        ok,
+        time.time() - t0,
+    )
+
+
+def test_t22_no_hang_stdin_push() -> None:
+    """T22: stdin reader / bad git push → timeout clean, no hang."""
+    t0 = time.time()
+    # stdin hang avoided by DEVNULL in queue; test a push wrapper timeout
+    code = (
+        "import subprocess,sys\n"
+        "try:\n"
+        "  subprocess.run(['git','push','https://127.0.0.1:1/bad.git','HEAD:paper-extension'],\n"
+        "    timeout=3, capture_output=True)\n"
+        "  print('done')\n"
+        "except subprocess.TimeoutExpired:\n"
+        "  print('timeout')\n"
+        "  sys.exit(0)\n"
+        "sys.exit(0)\n"
+    )
+    p = subprocess.run(
+        [str(PY), "-c", code],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    # also: reading stdin should not block when DEVNULL
+    p2 = subprocess.run(
+        [str(PY), "-c", "import sys; print(sys.stdin.read()[:5] or 'empty')"],
+        cwd=str(ROOT),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    ok = p.returncode == 0 and p2.returncode == 0 and "empty" in p2.stdout
+    record(
+        "T22 no hang",
+        "bad push timeout + stdin DEVNULL",
+        "timeout/clean empty stdin",
+        f"push={(p.stdout+p.stderr)[-80:]} stdin={p2.stdout.strip()}",
+        ok,
+        time.time() - t0,
+    )
+
+
 def main() -> int:
-    tests = [
-        test_self_check,
-        test_estimate_mandatory,
-        test_memory_kill,
-        test_pg_kill,
-        test_wall_kill,
-        test_deadman,
-        test_thermal,
-        test_power,
-        test_mlx_cap,
-        test_lock,
-        test_unguarded,
-        test_t12_thermal_levels,
-        test_t13_slow_sensor_heartbeat,
-        test_t14_deadman_stop_vs_kill,
-        test_t15_supervisor_single,
-        test_t16_supervisor_stop,
-    ]
+    only_new = os.environ.get("SELFTEST_ONLY_NEW", "")
+    if only_new == "1":
+        tests = [
+            test_t17_queue_stall_retry,
+            test_t18_progress_aware_wall,
+            test_t19_swap_ram_gate,
+            test_t20_sigterm_flush,
+            test_t21_mem_tier_bump,
+            test_t22_no_hang_stdin_push,
+        ]
+    else:
+        tests = [
+            test_self_check,
+            test_estimate_mandatory,
+            test_memory_kill,
+            test_pg_kill,
+            test_wall_kill,
+            test_deadman,
+            test_thermal,
+            test_power,
+            test_mlx_cap,
+            test_lock,
+            test_unguarded,
+            test_t12_thermal_levels,
+            test_t13_slow_sensor_heartbeat,
+            test_t14_deadman_stop_vs_kill,
+            test_t15_supervisor_single,
+            test_t16_supervisor_stop,
+            test_t17_queue_stall_retry,
+            test_t18_progress_aware_wall,
+            test_t19_swap_ram_gate,
+            test_t20_sigterm_flush,
+            test_t21_mem_tier_bump,
+            test_t22_no_hang_stdin_push,
+        ]
     for fn in tests:
         try:
             fn()

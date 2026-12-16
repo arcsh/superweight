@@ -192,3 +192,9 @@ soak_restart 2026-12-16T16:14:55Z rows=     763
 ### queue 2026-12-16T18:58:08Z
 - queue pass complete
 - Phase6: PDF ok; FINAL_AUDIT_2 0 untraced; STATUS RUN COMPLETE
+
+### queue 2026-12-16T19:31:06Z
+- stall kill t17: no progress 28s (limit 8.0)
+
+### queue 2026-12-16T19:33:51Z
+- stall kill t17: no progress 6s (limit 4.0)
