@@ -44,9 +44,9 @@
     "p2_relin": {
       "status": "failed",
       "rc": 127,
-      "elapsed_s": 172.68304014205933,
-      "finished": "2026-12-16T18:48:03.770240+00:00",
-      "summary": "rc=127 ok=False elapsed_min=2.9 attempt=1",
+      "elapsed_s": 182.9836242198944,
+      "finished": "2026-12-16T18:54:33.866966+00:00",
+      "summary": "rc=127 ok=False elapsed_min=3.0 attempt=1",
       "attempts": 1
     }
   },
