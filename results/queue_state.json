@@ -36,9 +36,12 @@
       "attempts": 2
     },
     "p4_llama3b": {
-      "status": "pending",
-      "attempts": 0,
-      "note": "cal 4x256"
+      "status": "failed",
+      "rc": 1,
+      "elapsed_s": 10.194353103637695,
+      "finished": "2026-12-16T18:25:01.028543+00:00",
+      "summary": "rc=1 ok=False elapsed_min=0.2 attempt=1",
+      "attempts": 1
     },
     "p5_downstream": {
       "status": "pending",
